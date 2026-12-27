@@ -1,0 +1,13 @@
+{
+  "database": { "rules": "database.rules.json" },
+  "hosting": {
+    "public": "publico",
+    "ignore": ["firebase.json", "**/.*"],
+    "headers": [{ "source": "**", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+      { "key": "Cache-Control", "value": "no-cache" }
+    ] }]
+  },
+  "emulators": { "auth": { "port": 9099 }, "database": { "port": 9000 }, "ui": { "enabled": false }, "hub": { "port": 4400 }, "singleProjectMode": true }
+}

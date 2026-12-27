@@ -1,0 +1,31 @@
+// Qué parte del guardado local viaja a la cuenta y cómo se junta con lo que ya había en ella
+export const CLAVES = ['domi-ahorro', 'domi-record', 'domi-motos', 'domi-moto', 'domi-misiones', 'domi-totales', 'domi-logros', 'domi-apodo', 'domi-guia', 'domi-giro'];
+const obj = s => { try { const o = JSON.parse(s); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } };
+const lista = v => Array.isArray(v) ? v : [];
+const unir = (a, b) => [...new Set([...lista(a), ...lista(b)])];
+const mayor = (a, b) => Math.max(+a || 0, +b || 0);
+
+export const leer = ls => Object.fromEntries(CLAVES.map(k => [k, ls.getItem(k)]).filter(e => e[1] !== null));
+export const escribir = (ls, d) => { for (const k of CLAVES) typeof d[k] === 'string' ? ls.setItem(k, d[k]) : ls.removeItem(k); };
+export const abrir = s => { const o = obj(s); return Object.fromEntries(CLAVES.filter(k => typeof o[k] === 'string').map(k => [k, o[k]])); };
+export const igual = (a, b) => CLAVES.every(k => (a[k] ?? null) === (b[k] ?? null));
+
+// Partida jugada sin cuenta + partida de la cuenta: se queda con lo mejor de cada una, sin sumar la plata dos veces
+export function juntar(nube, local) {
+  const r = { ...local, ...nube };
+  for (const k of ['domi-ahorro', 'domi-record']) if (k in r) r[k] = String(mayor(nube[k], local[k]));
+  if (nube['domi-motos'] || local['domi-motos']) r['domi-motos'] = unir((nube['domi-motos'] || '').split(',').filter(Boolean), (local['domi-motos'] || '').split(',').filter(Boolean)).join();
+  const mn = obj(nube['domi-misiones']), ml = obj(local['domi-misiones']);
+  if (nube['domi-misiones'] || local['domi-misiones']) { const prog = {}; for (const k of unir(Object.keys(mn.prog || {}), Object.keys(ml.prog || {}))) prog[k] = mayor(mn.prog?.[k], ml.prog?.[k]); r['domi-misiones'] = JSON.stringify({ hechas: unir(mn.hechas, ml.hechas), prog }); }
+  const tn = obj(nube['domi-totales']), tl = obj(local['domi-totales']);
+  if (nube['domi-totales'] || local['domi-totales']) { const t = {}; for (const k of unir(Object.keys(tn), Object.keys(tl))) t[k] = k === 'vistos' ? unir(tn.vistos, tl.vistos) : mayor(tn[k], tl[k]); r['domi-totales'] = JSON.stringify(t); }
+  if (nube['domi-logros'] || local['domi-logros']) r['domi-logros'] = JSON.stringify({ ya: unir(obj(nube['domi-logros']).ya, obj(local['domi-logros']).ya) });
+  return r;
+}
+// Decide qué guardado queda. dueno: cuenta que usó este aparato por última vez ('' si se jugó sin cuenta)
+export function resolver({ uid, dueno, local, tLocal, nube, tNube }) {
+  if (!nube) return dueno && dueno !== uid ? {} : local;
+  if (!dueno) return juntar(nube, local);
+  if (dueno !== uid) return nube;
+  return tLocal > tNube ? local : nube;
+}

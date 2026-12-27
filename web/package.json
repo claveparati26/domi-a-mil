@@ -1,0 +1,19 @@
+{
+  "name": "domi-a-mil-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "construir": "node construir.mjs",
+    "emuladores": "firebase emulators:start --project demo-domi",
+    "probar": "node pruebas/progreso.mjs && node construir.mjs --prueba && firebase emulators:exec --only auth,database --project demo-domi \"node pruebas/reglas.mjs && node pruebas/juego.mjs\"",
+    "subir": "node construir.mjs && firebase deploy --only hosting,database"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "esbuild": "^0.28.2",
+    "firebase": "^12.19.0",
+    "firebase-tools": "^14.27.0",
+    "three": "^0.147.0"
+  }
+}

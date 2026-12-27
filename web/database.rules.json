@@ -1,0 +1,51 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "usuarios": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "acepta": {
+          ".validate": "newData.hasChildren(['v', 't'])",
+          "v": { ".validate": "newData.isNumber()" },
+          "t": { ".validate": "newData.val() === now || newData.val() === data.val()" },
+          "$otro": { ".validate": false }
+        },
+        "progreso": {
+          ".validate": "newData.hasChildren(['t', 'd']) && root.child('usuarios/' + $uid + '/acepta').exists()",
+          "t": { ".validate": "newData.isNumber() && newData.val() <= now + 600000" },
+          "d": { ".validate": "newData.isString() && newData.val().length <= 8000" },
+          "$otro": { ".validate": false }
+        },
+        "$otro": { ".validate": false }
+      }
+    },
+    "salas": {
+      "$codigo": {
+        ".read": "auth != null && $codigo.matches(/^[A-HJ-NP-Z2-9]{5}$/)",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && $codigo.matches(/^[A-HJ-NP-Z2-9]{5}$/)",
+          ".validate": "newData.hasChildren(['x'])",
+          "x": { ".validate": "newData.isNumber()" },
+          "n": { ".validate": "newData.isString() && newData.val().length <= 14" },
+          "m": { ".validate": "newData.isString() && newData.val().length <= 12" },
+          "s": { ".validate": "newData.isString() && newData.val().matches(/^(sala|lista|corre|fin)$/)" },
+          "r": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "d": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000" },
+          "t": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },
+          "p": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000" },
+          "l": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" },
+          "v": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9" },
+          "go": {
+            ".validate": "newData.hasChildren(['id', 'ps'])",
+            "id": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "ps": { "$i": { ".validate": "$i.matches(/^([0-9]|1[01])$/) && newData.isString() && newData.val().length <= 128" } },
+            "$otro": { ".validate": false }
+          },
+          "$otro": { ".validate": false }
+        }
+      }
+    }
+  }
+}
