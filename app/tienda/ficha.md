@@ -10,11 +10,14 @@ Súbete a la moto y entrega antes de que se enfríe el pedido.
 
 En Domi a mil eres un domiciliario caleño: cambia de carril, esquiva huecos, buses, taxis y trancones, y gira en los cruces para llegar a tiempo. Cada entrega seguida paga más.
 
-• Calles en 3D con curvas y cruces de verdad
+• Cinco pistas en 3D: barrios de Cali, playa, loma, autopista y centro de noche
+• Carreras contra bots en tres copas
+• Diez encargos con retos distintos
+• Cambia la camisa, el pantalón, la caja y los cascos de tu domiciliario
 • Cinco barrios: San Antonio, Granada, Siloé, El Peñón y Pance
 • Cinco cámaras: detrás, a ras de piso, casco, dron y clásica
 • Aguacero y noche a medida que avanzas
-• 15 misiones, 5 rangos y 13 logros
+• 20 misiones, 5 rangos y 15 logros
 • Premio diario y tres retos nuevos cada semana
 • Un garaje con 8 motos y 8 cascos que se compran con la plata del juego
 • Cholados que te vuelven imparable

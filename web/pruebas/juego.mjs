@@ -9,7 +9,7 @@ const id = String(Date.now()); let ok = false;
 try {
   const A = await persona('A', () => { if (!sessionStorage.x) { sessionStorage.x = 1; localStorage.setItem('domi-ahorro', '77000'); localStorage.setItem('domi-camara', 'clasica'); } }), B = await persona('B', () => localStorage.setItem('domi-camara', 'clasica'));
   await A.goto(U); await A.screenshot({ path: dir + '/w0.png' }); await A.click('#n-boton'); assert(await A.isDisabled('#n-google')); await A.check('#n-acepto'); assert(!await A.isDisabled('#n-google')); await A.screenshot({ path: dir + '/w1.png' }); await A.click('#n-cerrar');
-  await entrar(A, 'a' + id); await A.click('#car1'); await A.fill('#nombre', 'Caro'); await A.click('#n-crear'); await A.waitForFunction(() => DomiNube.codigo); const cod = await A.evaluate(() => DomiNube.codigo);
+  await entrar(A, 'a' + id); await A.click('#mod1'); await A.click('#car1'); await A.fill('#nombre', 'Caro'); await A.click('#n-crear'); await A.waitForFunction(() => DomiNube.codigo); const cod = await A.evaluate(() => DomiNube.codigo);
   await B.goto(U + '?sala=' + cod); await B.waitForSelector('#n-cuenta:not([hidden])'); await entrar(B, 'b' + id); await B.click('#n-cerrar', { timeout: 1500 }).catch(() => {}); await B.waitForFunction(c => DomiNube.codigo === c, cod); await B.fill('#nombre', 'Beto');
   await A.waitForFunction(() => document.querySelectorAll('#gente li').length === 2, null, { timeout: 8000 }); await A.screenshot({ path: dir + '/w2.png' }); console.log('sala por enlace: bien');
   await A.click('#listo'); await B.click('#listo'); await A.waitForFunction(() => !document.getElementById('largada').disabled, null, { timeout: 8000 }); await A.click('#largada'); await B.waitForFunction(() => domi.carrera, null, { timeout: 8000 });
