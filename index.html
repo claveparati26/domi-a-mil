@@ -926,11 +926,11 @@ const CAMARAS = [                              // d: atrás · h: altura · ade 
 let cam = CAMARAS[0], T3 = null, sin3d = false, norte = 0, rel = 0, rumboAnt = 0;
 try { cam = CAMARAS.find(c => c.id === localStorage.getItem('domi-camara')) || cam; } catch {}
 // Gráficos. nivel: 0 altos, 1 medios (así arrancan los celulares), 2 livianos, 3 mínimos. En automático baja solo si el equipo no alcanza
-const NIVELES = [{ px: 1.6, sombra: 1536, foco: true, lejos: 1720 }, { px: 1.3, sombra: 1024, foco: false, lejos: 1600 }, { px: 1, sombra: 0, foco: false, lejos: 1400 }, { px: .75, sombra: 0, foco: false, lejos: 1150 }];
+const NIVELES = [{ px: 1.6, sombra: 1024, foco: !matchMedia('(pointer:coarse)').matches, lejos: 1720 }, { px: 1.3, sombra: 1024, foco: false, lejos: 1600 }, { px: 1, sombra: 0, foco: false, lejos: 1400 }, { px: .75, sombra: 0, foco: false, lejos: 1150 }];
 const tactil = matchMedia('(pointer:coarse)').matches; let graficos = 'auto', nivel = tactil ? 1 : 0, fps = 0;
 try { graficos = localStorage.getItem('domi-graficos') || 'auto'; nivel = graficos === 'altos' ? 0 : graficos === 'livianos' ? 2 : Math.max(nivel, Math.min(3, +localStorage.getItem('domi-nivel') || 0)); } catch {}
 function ponGraficos(q) { graficos = q; nivel = q === 'altos' ? 0 : q === 'livianos' ? 2 : tactil ? 1 : 0; save('domi-graficos', q); save('domi-nivel', nivel); T3?.otraVez(); T3?.aplicar(); verGraficos(); }
-function verGraficos() { for (const b of $('graficos').children) { const si = b.dataset.g === graficos; b.classList.toggle('si', si); b.setAttribute('aria-pressed', si); } $('fps').textContent = fps ? `Va a ${Math.round(fps)} cuadros por segundo` : ''; }
+function verGraficos() { for (const b of $('graficos').children) { const si = b.dataset.g === graficos; b.classList.toggle('si', si); b.setAttribute('aria-pressed', si); } $('fps').textContent = fps ? `Va a ${Math.round(fps)} cuadros por segundo${fps < 38 && graficos === 'altos' ? '. Con Automáticos va más suave' : ''}` : ''; }
 const en3d = () => !!T3 && !sin3d && cam.id !== 'clasica';
 
 function crear3d() {
@@ -938,8 +938,11 @@ function crear3d() {
   try { T3 = armar3d(); medir3d(); } catch (e) { sin3d = true; T3 = null; console.warn('Sin 3D', e); }
 }
 function armar3d() {
-  const N = THREE, el = $('gl'), ren = new N.WebGLRenderer({ canvas: el, antialias: true, powerPreference: 'high-performance' });
-  ren.shadowMap.type = N.PCFShadowMap;
+  const N = THREE, el = $('gl'), suave = 'shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );', trozo = N.ShaderChunk.shadowmap_pars_fragment, ren = new N.WebGLRenderer({ canvas: el, antialias: true, powerPreference: 'high-performance' });
+  // Sombra suave con 4 lecturas por punto en vez de las 17 de three: en celulares es lo que más cuesta
+  N.ShaderChunk.shadowmap_pars_fragment = trozo.replace(suave, `vec2 sp = shadowCoord.xy * shadowMapSize - .5, sf = fract(sp), se = 1. / shadowMapSize, so = (floor(sp) + .5) * se;
+    shadow = mix(mix(texture2DCompare(shadowMap, so, shadowCoord.z), texture2DCompare(shadowMap, so + vec2(se.x, 0.), shadowCoord.z), sf.x), mix(texture2DCompare(shadowMap, so + vec2(0., se.y), shadowCoord.z), texture2DCompare(shadowMap, so + se, shadowCoord.z), sf.x), sf.y);`);
+  ren.shadowMap.type = N.BasicShadowMap; let fino = true;      // fino = false arma los modelos sencillos que se usan de lejos
   el.addEventListener('webglcontextlost', e => { e.preventDefault(); sin3d = true; });
   const sc = new N.Scene(), ca = new N.PerspectiveCamera(60, 1, 6, 3600); sc.fog = new N.Fog('#fde6bd', 700, 1650);
   const cache = {}, col = c => cache[c] || (cache[c] = new N.Color(c));
@@ -947,10 +950,10 @@ function armar3d() {
   /* --- piezas: cada modelo es una sola malla con colores por vértice --- */
   const P = (geo, c, x0, y0, z0, rx = 0, ry = 0, rz = 0) => { const q = geo.index ? geo.toNonIndexed() : geo; q.applyMatrix4(new N.Matrix4().makeRotationFromEuler(new N.Euler(rx, ry, rz)).setPosition(x0, y0, z0)); q.c = col(c); return q; };
   const caja = (w, h, d, a, b, z, c, rx, ry, rz) => P(new N.BoxGeometry(w, h, d), c, a, b + h / 2, z, rx, ry, rz);
-  const cil = (r1, r2, h, a, b, z, c, rx, ry, rz, n = 12) => P(new N.CylinderGeometry(r1, r2, h, n), c, a, b, z, rx, ry, rz);
-  const bola = (r, a, b, z, c, n = 2) => P(new N.IcosahedronGeometry(r, n), c, a, b, z);
-  const tubo = (a, b, r, c, r2 = r, lados = 8) => { const A = new N.Vector3(...a), B = new N.Vector3(...b), D = B.clone().sub(A), q = new N.CylinderGeometry(r2, r, D.length(), lados).toNonIndexed(); q.applyMatrix4(new N.Matrix4().compose(A.add(B).multiplyScalar(.5), new N.Quaternion().setFromUnitVectors(new N.Vector3(0, 1, 0), D.normalize()), new N.Vector3(1, 1, 1))); q.c = col(c); return q; };
-  const perfil = (pts, w, c, bis = 3) => {      // silueta de lado [adelante, alto] con el ancho redondeado
+  const cil = (r1, r2, h, a, b, z, c, rx, ry, rz, n = 12) => P(new N.CylinderGeometry(r1, r2, h, fino ? n : Math.min(n, 6)), c, a, b, z, rx, ry, rz);
+  const bola = (r, a, b, z, c, n = 2) => P(new N.IcosahedronGeometry(r, fino ? n : 0), c, a, b, z);
+  const tubo = (a, b, r, c, r2 = r, lados = 8) => { const A = new N.Vector3(...a), B = new N.Vector3(...b), D = B.clone().sub(A), q = new N.CylinderGeometry(r2, r, D.length(), fino ? lados : 3, 1, !fino).toNonIndexed(); q.applyMatrix4(new N.Matrix4().compose(A.add(B).multiplyScalar(.5), new N.Quaternion().setFromUnitVectors(new N.Vector3(0, 1, 0), D.normalize()), new N.Vector3(1, 1, 1))); q.c = col(c); return q; };
+  const perfil = (pts, w, c, bis = 3) => { if (!fino) bis = 0;      // silueta de lado [adelante, alto] con el ancho redondeado
     const s = new N.Shape(pts.map(p => new N.Vector2(p[0], p[1]))), q = new N.ExtrudeGeometry(s, { depth: w - bis * 2, bevelEnabled: bis > 0, bevelSize: bis, bevelThickness: bis, bevelSegments: 2, steps: 1 });
     q.translate(0, 0, bis - w / 2); q.rotateY(Math.PI / 2); const o = q.index ? q.toNonIndexed() : q; o.c = col(c); return o;
   };
@@ -966,21 +969,23 @@ function armar3d() {
   /* --- copias: put() agrega una, y cada tipo se dibuja de una sola vez --- */
   const tipos = {}, M = new N.Matrix4(), Q = new N.Quaternion(), Eu = new N.Euler(0, 0, 0, 'YXZ'), Po = new N.Vector3(), Es = new N.Vector3(), ID = { c: 1, s: 0, x: 0, z: 0, ry: 0, cx: 0, cz: 0 };
   let T = ID;
+  const CERCA = 640;
   const def = (n, geo, m = mat, max = 60, sombra = true) => {
     const q = new N.InstancedMesh(geo, m, max); q.frustumCulled = false; q.castShadow = sombra; q.receiveShadow = m === mat; q.n = 0; q.max = max; q.instanceMatrix.setUsage(N.DynamicDrawUsage);
-    q.setColorAt(0, col('#ffffff')); for (let i = 1; i < max; i++) q.setColorAt(i, col('#ffffff')); sc.add(q); tipos[n] = q;
+    if (!fino) { n += '~'; q.castShadow = q.receiveShadow = false; } q.setColorAt(0, col('#ffffff')); for (let i = 1; i < max; i++) q.setColorAt(i, col('#ffffff')); sc.add(q); tipos[n] = q;
   };
   const lugar = (a, z) => { const p = a - T.cx, q = z - T.cz; return [p * T.c - q * T.s + T.x, p * T.s + q * T.c + T.z]; };
   const put = (n, a, b, z, ry = 0, s = 1, c, rz = 0, rx = 0) => {
-    const q = tipos[n]; if (q.n >= q.max) return; const [X, Z] = lugar(a, z);
+    const [X, Z] = lugar(a, z), q = (Z < -CERCA || Math.abs(X) > CERCA) && tipos[n + '~'] || tipos[n]; if (q.n >= q.max) return;
     Eu.set(rx, ry + T.ry, rz); Q.setFromEuler(Eu); q.setMatrixAt(q.n, M.compose(Po.set(X, b, Z), Q, typeof s === 'number' ? Es.set(s, s, s) : Es.set(...s))); if (c) q.setColorAt(q.n, col(c)); q.n++;
   };
 
   /* --- casas: el frente mira a +X --- */
   const CR = '#fff8e7', TEJA = '#d2603b', MAD = '#6b3b2a';
   const casa = (k, m, d, v) => { def(k + 'm', une(m), mat, 44); def(k + 'd', une(d), mat, 44); def(k + 'v', une(v), vidrio, 44, false); };
-  const vent = (d, v, y, z, w, h, c = CR) => { d.push(caja(4, h + 8, w + 8, 1, y - 4, z, c), caja(9, 3, w + 12, 3, y - 7, z, c)); v.push(caja(3, h, w, 2.6, y, z, '#4d7ea8')); d.push(caja(5, h, 2, 2.5, y, z, c)); };
-  const tejado = (d, w, h, l, y) => { d.push(prisma(w, h, l, -65, y, 0, TEJA)); const an = Math.atan2(h, w / 2), g = Math.hypot(h, w / 2); for (let i = 0; i < 10; i++) for (const s of [-1, 1]) d.push(P(new N.BoxGeometry(g, 4, 5), '#b84c31', -65 + s * w / 4, y + h / 2 + 1, -l / 2 + 8 + i * (l - 16) / 9, 0, 0, -s * an)); d.push(caja(9, 6, l + 2, -65, y + h - 3, 0, '#e88a63')); };
+  const vent = (d, v, y, z, w, h, c = CR) => { d.push(caja(4, h + 8, w + 8, 1, y - 4, z, c)); v.push(caja(3, h, w, 2.6, y, z, '#4d7ea8')); if (!fino) return; d.push(caja(9, 3, w + 12, 3, y - 7, z, c)); d.push(caja(5, h, 2, 2.5, y, z, c)); };
+  const tejado = (d, w, h, l, y) => { d.push(prisma(w, h, l, -65, y, 0, TEJA)); if (!fino) return; const an = Math.atan2(h, w / 2), g = Math.hypot(h, w / 2); for (let i = 0; i < 10; i++) for (const s of [-1, 1]) d.push(P(new N.BoxGeometry(g, 4, 5), '#b84c31', -65 + s * w / 4, y + h / 2 + 1, -l / 2 + 8 + i * (l - 16) / 9, 0, 0, -s * an)); d.push(caja(9, 6, l + 2, -65, y + h - 3, 0, '#e88a63')); };
+  for (fino of [true, false]) {
   { const m = [caja(130, 84, 158, -65, 0, 0, '#fff')], d = [caja(4, 20, 159, 0, 0, 0, '#c8553d'), caja(6, 58, 28, 0, 0, 0, MAD), caja(7, 50, 2, 1, 0, 0, '#4d2719')], v = []; vent(d, v, 32, -48, 28, 32, MAD); vent(d, v, 32, 48, 28, 32, MAD); tejado(d, 156, 40, 170, 82); casa('a', m, d, v); }
   { const m = [caja(130, 150, 158, -65, 0, 0, '#fff')], d = [caja(6, 58, 30, 0, 0, -44, MAD), caja(26, 5, 120, 12, 74, 0, CR), caja(3, 3, 120, 24, 98, 0, MAD), caja(26, 3, 3, 12, 98, -59, MAD), caja(26, 3, 3, 12, 98, 59, MAD)], v = [];
     for (let i = -5; i <= 5; i++) d.push(caja(2, 20, 2, 24, 79, i * 11.7, MAD)); for (let i = 0; i < 7; i++) d.push(bola(6, 27, 80 + i % 2 * 3, -50 + i * 16.5, ['#ff5fa2', '#ff4d5e', '#35a860'][i % 3], 1));
@@ -1014,6 +1019,7 @@ function armar3d() {
   def('dir', une([caja(9, 9, 5, 0, 0, 0, '#ffa21f')]), luz, 30, false);
   { const p = [cil(33, 36, 2, 0, .6, 0, '#9a92a8', 0, 0, 0, 11), cil(28, 28, 2, 0, 1.2, 0, '#241a33', 0, 0, 0, 11), cil(18, 18, 2, 4, 1.7, 5, '#5f97c4', 0, 0, 0, 10), tubo([-6, 0, -4], [2, 52, -6], 1.8, '#7a5236'), caja(20, 13, 1.5, 12, 38, -6, '#ff4d5e', 0, 0, -.15), bola(7, -8, 4, -12, '#7a7288', 1), bola(5, 24, 3, -14, '#7a7288', 1)]; def('hueco', une(p), mat, 40); }
   { const p = [caja(70, 13, 5, 0, 32, 0, CR), caja(70, 9, 5, 0, 14, 0, CR)]; for (let i = 0; i < 4; i++) p.push(caja(9, 13.4, 6, -26 + i * 17.5, 31.8, 0, '#ff4d5e'), caja(9, 9.4, 6, -26 + i * 17.5, 13.8, 0, '#ff4d5e')); for (const s of [-1, 1]) p.push(tubo([s * 30, 0, 12], [s * 30, 46, 0], 2.4, '#8d859c'), tubo([s * 30, 0, -12], [s * 30, 46, 0], 2.4, '#8d859c'), caja(17, 2.5, 17, s * 17, 0, 22, '#c44a16'), cil(1.5, 7, 24, s * 17, 14, 22, '#ff7a2f'), cil(3.6, 5, 6, s * 17, 15, 22, '#fff')); def('cono', une(p), mat, 40); def('conol', une([bola(5, -30, 51, 0, '#ffb24d', 1), bola(5, 30, 51, 0, '#ffb24d', 1)]), luz, 40, false); }
+  } fino = true;
   def('moneda', une([cil(14, 14, 4, 0, 0, 0, '#ffc21f', Math.PI / 2, 0, 0, 20), cil(10.5, 10.5, 5, 0, 0, 0, '#ffe069', Math.PI / 2, 0, 0, 20), caja(3, 12, 5.8, 0, -6, 0, '#d99a12')]), new N.MeshLambertMaterial({ vertexColors: true, emissive: '#7a5200' }), 120);
   def('cholado', une([cil(17, 11, 36, 0, 0, 0, '#dff4ff', 0, 0, 0, 14), cil(16.6, 14, 9, 0, 4, 0, '#ff4d5e', 0, 0, 0, 14), cil(14.4, 12.6, 8, 0, -7, 0, '#ffb02e', 0, 0, 0, 14), bola(11, -7, 21, 0, '#ff7eb0', 1), bola(11, 7, 21, 3, '#8fe0d8', 1), bola(11, 0, 29, -2, '#fff', 1), bola(5, 2, 41, 0, '#d6213a', 1), tubo([6, 18, 0], [16, 54, 0], 2.2, '#0fa3a3')]), new N.MeshLambertMaterial({ vertexColors: true, emissive: '#3a2a30' }), 6);
   /* --- cliente --- */
@@ -1120,12 +1126,13 @@ function armar3d() {
     const m = new N.Mesh(new N.BufferGeometry().setAttribute('position', new N.BufferAttribute(new Float32Array(a), 3)), new N.MeshBasicMaterial({ color: c, fog: false, side: N.DoubleSide })); m.base = new N.Color(c); m.renderOrder = -4 + q; cielo.add(m); return m;
   });
   const cruces = new N.Mesh(une([-1, 0, 1].flatMap(i => [caja(10, 130 - Math.abs(i) * 30, 10, -620 + i * 95, 190, -2480, '#fff'), caja(62, 10, 10, -620 + i * 95, 276 - Math.abs(i) * 26, -2480, '#fff')])), new N.MeshBasicMaterial({ color: '#fff8e7', fog: false })); cielo.add(cruces);
-  const nubeM = new N.MeshBasicMaterial({ color: '#fff', fog: false, transparent: true, opacity: .85 }), nubes = new N.Group(); cielo.add(nubes);
-  for (let i = 0; i < 11; i++) { const t = i * .57 + .2, q = new N.Mesh(une([0, 1, 2, 3].map(j => { const b = new N.IcosahedronGeometry(70 - Math.abs(j - 1.4) * 18, 2); b.scale(1.5, .5, 1); return P(b, '#fff', (j - 1.5) * 85, Math.abs(j - 1.5) * -10, 0); })), nubeM); q.position.set(Math.sin(t) * 2350, 720 + hash(i, 7) * 520, -Math.cos(t) * 2350); q.rotation.y = -t; nubes.add(q); }
+  const nubeM = new N.MeshBasicMaterial({ color: '#fff', fog: false, transparent: true, opacity: .85 }), nubes = new N.Group(), gn = []; cielo.add(nubes);
+  for (let i = 0; i < 11; i++) { const t = i * .57 + .2, q = new N.Object3D(), geo = une([0, 1, 2, 3].map(j => { const b = new N.IcosahedronGeometry(70 - Math.abs(j - 1.4) * 18, 1); b.scale(1.5, .5, 1); return P(b, '#fff', (j - 1.5) * 85, Math.abs(j - 1.5) * -10, 0); })); q.position.set(Math.sin(t) * 2350, 720 + hash(i, 7) * 520, -Math.cos(t) * 2350); q.rotation.y = -t; q.updateMatrix(); geo.applyMatrix4(q.matrix); geo.c = col('#fff'); gn.push(geo); }
+  nubes.add(new N.Mesh(une(gn), nubeM));
   const est = new Float32Array(900); for (let i = 0; i < 300; i++) { const t = hash(i, 1) * 6.283, h = .12 + hash(i, 2) * .8, r = Math.sqrt(1 - h * h) * 2900; est.set([Math.sin(t) * r, h * 2900, -Math.cos(t) * r], i * 3); }
   const estrellas = new N.Points(new N.BufferGeometry().setAttribute('position', new N.BufferAttribute(est, 3)), new N.PointsMaterial({ color: '#fff', size: 3, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false })); cielo.add(estrellas);
   const hemi = new N.HemisphereLight('#dff1ff', '#c9a27a', .75), sol = new N.DirectionalLight('#fff0cf', .62); sc.add(hemi, sol, sol.target);
-   sol.shadow.bias = -.0012; sol.shadow.normalBias = 1.5; Object.assign(sol.shadow.camera, { left: -620, right: 620, top: 620, bottom: -620, near: 100, far: 2400 });
+   sol.shadow.bias = -.0012; sol.shadow.normalBias = 1.5; Object.assign(sol.shadow.camera, { left: -500, right: 500, top: 500, bottom: -500, near: 100, far: 2400 });
   const NG = 420, lp = new Float32Array(NG * 6), gotas = new N.LineSegments(new N.BufferGeometry().setAttribute('position', new N.BufferAttribute(lp, 3)), new N.LineBasicMaterial({ color: '#dcefff', transparent: true, opacity: .5, fog: false })); gotas.frustumCulled = false; sc.add(gotas);
 
   /* --- armar cada cuadro --- */
@@ -1212,7 +1219,7 @@ function armar3d() {
     hemi.intensity = .74 - .12 * ll - .26 * n; hemi.color.copy(col('#dff1ff')).lerp(col('#7a78d8'), n); hemi.groundColor.copy(col('#c9a27a')).lerp(col('#2b2456'), n); sol.intensity = .62 - .4 * ll - .46 * n; mez(sol.color, '#fff0cf', '#ffb27a', tarde).lerp(col('#8fa2ff'), n);
     vidrio.emissiveIntensity = .95 * n; foco.color.set('#e8e4da').lerp(col('#ffe9a0'), n); luz.color.set('#c9c4cf').lerp(col('#ffffff'), Math.max(n, ll)); charco.opacity = n * .8; farola.intensity = 1.9 * n + .3 * ll; haz.visible = !farola.visible && n > .02; haz.material.opacity = n;
     const ang = -norte - (0); cielo.rotation.y = ang; nubes.rotation.y = clock * .004; cielo.position.set(ca.position.x, 0, ca.position.z);
-    const lx = -430, lz = 330, ca1 = Math.cos(ang), sa1 = Math.sin(ang), tz = Z + Math.cos(r) * -260, tx = X - Math.sin(r) * 260; sol.target.position.set(tx, 0, tz); sol.position.set(tx + lx * ca1 + lz * sa1, 760, tz - lx * sa1 + lz * ca1);
+    const lx = -430, lz = 330, ca1 = Math.cos(ang), sa1 = Math.sin(ang), tz = Z + Math.cos(r) * -230, tx = X - Math.sin(r) * 230; sol.target.position.set(tx, 0, tz); sol.position.set(tx + lx * ca1 + lz * sa1, 760, tz - lx * sa1 + lz * ca1);
     tierra.lerp(col(BARRIOS[q ? q.b : g.barrio].s), Math.min(1, dt * 3)); if (g.dist < 60) tierra.copy(col(BARRIOS[g.barrio].s)); mar.visible = espuma.visible = !!BARRIOS[g.barrio].mar; if (mar.visible) { mar.position.x = 2030; espuma.position.x = 326 + Math.sin(clock * 1.3) * 7; mar.position.z = espuma.position.z = Z; mez(mar.material.color, '#2fb4d8', '#e08a7a', tarde * .6); } suelo.material.color.copy(tierra); suelo.position.x = X; suelo.position.z = Z;
     gotas.visible = ll > .02; if (gotas.visible) { gotas.material.opacity = .5 * ll; for (let i = 0; i < NG; i++) { const a = (hash(i, 1) - .5) * 700, b = (hash(i, 2) - .5) * 700, y = 420 - (hash(i, 3) * 420 + (calm ? 0 : clock * (650 + hash(i, 4) * 300))) % 420, X1 = ca.position.x - sY * 330 + a, Z1 = ca.position.z - cY * 330 + b, y1 = y + Math.max(0, ca.position.y - 250); lp.set([X1, y1, Z1, X1 + sY * 9, y1 + 26, Z1 - cY * 9], i * 6); } gotas.geometry.attributes.position.needsUpdate = true; }
     for (const k in tipos) { const m = tipos[k]; m.count = m.n; m.visible = m.n > 0; if (m.n) { m.instanceMatrix.updateRange.count = m.n * 16; m.instanceMatrix.needsUpdate = true; m.instanceColor.updateRange.count = m.n * 3; m.instanceColor.needsUpdate = true; } }
@@ -1221,13 +1228,13 @@ function armar3d() {
     if (!T3.fijo && real < .25 && mode === 'play' && ++cuadros > 15) {
       if (real > .0205) lentos++; if (real > .034) muyLentos++;
       if (cuadros === 75) {
-        if (lentos > 20 && nitidez > .6) { nitidez = Math.max(.6, nitidez * (muyLentos > 20 ? .72 : .86)); save('domi-nitidez', nitidez.toFixed(2)); medir(); }
+        if (lentos > 20 && nitidez > .6) { nitidez = Math.max(.6, nitidez * (muyLentos > 20 ? .72 : .86)); save('domi-nitidez2', nitidez.toFixed(2)); medir(); }
         else if (lentos > 30 && graficos === 'auto' && nivel < 3) { pendiente = true; if (muyLentos > 35) subirNivel(); }
         cuadros = lentos = muyLentos = 0;
       }
     }
   }
-  let nitidez = 1, pendiente = false, lentos = 0, muyLentos = 0; try { nitidez = Math.max(.6, Math.min(1, +localStorage.getItem('domi-nitidez') || 1)); } catch {}
+  let nitidez = 1, pendiente = false, lentos = 0, muyLentos = 0; try { nitidez = Math.max(.6, Math.min(1, +localStorage.getItem('domi-nitidez2') || 1)); } catch {}
   function subirNivel() { pendiente = false; nivel++; save('domi-nivel', nivel); aplicar(); }
   function calentar() {                         // dibuja una vez todo, escondido bajo el piso, para que nada se cargue a mitad de la partida
     for (const k in tipos) tipos[k].n = 0; T = ID; for (const k in tipos) put(k, 0, -4000, -300); for (const k in tipos) { const m = tipos[k]; m.count = 1; m.visible = true; m.instanceMatrix.updateRange.count = -1; m.instanceColor.updateRange.count = -1; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
@@ -1240,7 +1247,7 @@ function armar3d() {
   }
   function medir() { ren.setPixelRatio(Math.min(devicePixelRatio || 1, NIVELES[nivel].px) * nitidez); ren.setSize(innerWidth, innerHeight, false); }
   aplicar();
-  return { ren, pintar, nombres: f => { for (const [n, a, z] of etiquetas) { pv.set(a, 118, z).project(ca); if (pv.z < 1) f(n, (pv.x + 1) / 2 * W, (1 - pv.y) / 2 * H); } }, n: 0, fijo: false, medir, aplicar, alEmpezar() { if (pendiente && nivel < 3) subirNivel(); }, otraVez() { nitidez = 1; save('domi-nitidez', 1); } };
+  return { ren, pintar, nombres: f => { for (const [n, a, z] of etiquetas) { pv.set(a, 118, z).project(ca); if (pv.z < 1) f(n, (pv.x + 1) / 2 * W, (1 - pv.y) / 2 * H); } }, n: 0, fijo: false, medir, aplicar, alEmpezar() { if (pendiente && nivel < 3) subirNivel(); }, otraVez() { nitidez = 1; save('domi-nitidez2', 1); } };
 }
 function medir3d() { if (T3) T3.medir(); }
 function verCamara(aviso) { capaSucia = true; $('gl').style.visibility = en3d() ? 'visible' : 'hidden'; $('cam').setAttribute('aria-label', 'Cambiar cámara. Ahora: ' + cam.n); if (aviso) { avisos.length = 0; avisos.push('Cámara: ' + cam.n); avisoT = 0; } $('camaras').innerHTML = CAMARAS.map(c => `<button class="alt${c === cam ? ' si' : ''}" id="cam-${c.id}" data-c="${c.id}" aria-pressed="${c === cam}">${c.n}</button>`).join(''); }
