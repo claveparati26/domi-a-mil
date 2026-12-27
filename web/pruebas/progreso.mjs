@@ -3,4 +3,8 @@ const L = { 'domi-ahorro': '9000', 'domi-motos': 'clasica,agil', 'domi-misiones'
 const j = juntar(N, L); assert.equal(j['domi-ahorro'], '9000'); assert.equal(j['domi-motos'], 'clasica,dura,agil'); assert.deepEqual(JSON.parse(j['domi-misiones']), { hechas: ['m3', 'm1'], prog: { m2: 3 } }); assert.deepEqual(JSON.parse(j['domi-totales']), { vistos: [2, 0, 1], ent: 9 }); assert.equal(j['domi-apodo'], 'Caro');
 const r = (dueno, tLocal, nube = N) => resolver({ uid: 'a', dueno, local: L, tLocal, nube, tNube: 50 });
 assert.equal(r('a', 60), L); assert.equal(r('a', 40), N); assert.equal(r('b', 99), N, 'otra cuenta no hereda'); assert.deepEqual(r('b', 99, null), {}); assert.equal(r('', 1, null), L); assert.deepEqual(abrir('basura'), {}); assert.deepEqual(abrir('{"otra":"x","domi-ahorro":5}'), {});
+const pr = (a, b) => JSON.parse(juntar({ 'domi-premios': JSON.stringify(a) }, b ? { 'domi-premios': JSON.stringify(b) } : {})['domi-premios']);
+const A = { d: 10, r: 4, s: 7, hechas: ['s0'], prog: { s1: 5 } };
+assert.deepEqual(pr(A, { d: 11, r: 2, s: 7, hechas: ['s2'], prog: { s1: 9 } }), { d: 11, r: 4, s: 7, hechas: ['s0', 's2'], prog: { s1: 9 } });
+assert.deepEqual(pr(A, { d: 12, r: 5, s: 8, hechas: [], prog: { s0: 1 } }), { d: 12, r: 5, s: 8, hechas: [], prog: { s0: 1 } }, 'semana nueva no hereda retos'); assert.deepEqual(pr(A), A);
 console.log('progreso: bien');

@@ -1,5 +1,5 @@
 // Qué parte del guardado local viaja a la cuenta y cómo se junta con lo que ya había en ella
-export const CLAVES = ['domi-ahorro', 'domi-record', 'domi-motos', 'domi-moto', 'domi-misiones', 'domi-totales', 'domi-logros', 'domi-apodo', 'domi-guia', 'domi-giro'];
+export const CLAVES = ['domi-ahorro', 'domi-record', 'domi-motos', 'domi-moto', 'domi-misiones', 'domi-totales', 'domi-logros', 'domi-premios', 'domi-apodo', 'domi-guia', 'domi-giro'];
 const obj = s => { try { const o = JSON.parse(s); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } };
 const lista = v => Array.isArray(v) ? v : [];
 const unir = (a, b) => [...new Set([...lista(a), ...lista(b)])];
@@ -20,6 +20,11 @@ export function juntar(nube, local) {
   const tn = obj(nube['domi-totales']), tl = obj(local['domi-totales']);
   if (nube['domi-totales'] || local['domi-totales']) { const t = {}; for (const k of unir(Object.keys(tn), Object.keys(tl))) t[k] = k === 'vistos' ? unir(tn.vistos, tl.vistos) : mayor(tn[k], tl[k]); r['domi-totales'] = JSON.stringify(t); }
   if (nube['domi-logros'] || local['domi-logros']) r['domi-logros'] = JSON.stringify({ ya: unir(obj(nube['domi-logros']).ya, obj(local['domi-logros']).ya) });
+  if (nube['domi-premios'] || local['domi-premios']) {   // premio diario: el más avanzado; retos: los de la semana más nueva, unidos si es la misma
+    const a = obj(nube['domi-premios']), b = obj(local['domi-premios']), sa = +a.s || 0, sb = +b.s || 0, de = [sa >= sb && a, sb >= sa && b].filter(Boolean), prog = {};
+    for (const q of de) for (const k in q.prog || {}) prog[k] = mayor(prog[k], q.prog[k]);
+    r['domi-premios'] = JSON.stringify({ d: mayor(a.d, b.d), r: mayor(a.r, b.r), s: Math.max(sa, sb), hechas: unir(de[0].hechas, de[1]?.hechas), prog });
+  }
   return r;
 }
 // Decide qué guardado queda. dueno: cuenta que usó este aparato por última vez ('' si se jugó sin cuenta)

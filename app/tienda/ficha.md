@@ -15,6 +15,7 @@ En Domi a mil eres un domiciliario caleño: cambia de carril, esquiva huecos, bu
 • Cinco cámaras: detrás, a ras de piso, casco, dron y clásica
 • Aguacero y noche a medida que avanzas
 • 15 misiones, 5 rangos y 12 logros
+• Premio diario y tres retos nuevos cada semana
 • Un garaje con motos que se compran con la plata del juego
 • Cholados que te vuelven imparable
 

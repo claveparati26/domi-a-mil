@@ -100,6 +100,17 @@ dt{font-size:14px}dd{margin:0;font-size:24px;line-height:1.2}
 .alt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 #guia{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(94%,340px);background:var(--paper);border:4px solid var(--sun);border-radius:16px;padding:7px 12px;text-align:center;font-size:17px;line-height:1.25;pointer-events:none}
 #garaje{background:#0b6f75;overflow-y:auto;gap:14px}
+.alt.hay{background:var(--sun);color:var(--ink)}
+#diario{background:#8f2f5c;color:#fff;overflow-y:auto;gap:16px;justify-content:safe center}
+#diario h2{font-size:38px;color:var(--paper);line-height:1}
+#diario>*{flex:none}
+#dias{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(100%,460px)}
+#dias li{background:var(--paper);color:var(--ink);border-radius:16px;padding:10px 4px;display:grid;gap:2px;justify-items:center;box-shadow:0 4px 0 var(--ink);font-size:14px}
+#dias li:last-child{grid-column:span 2}
+#dias b{font-size:18px;font-weight:400}
+#dias .ya{background:#0b7f7f;color:#fff;box-shadow:none}
+#dias .hoy{background:var(--sun);outline:4px solid #fff}
+#cobrar:disabled{background:#e4dccb;color:#6b6078;cursor:default;box-shadow:none}
 #garaje h2{font-size:38px;color:var(--paper);line-height:1}
 #ahorro{color:var(--sun);font-size:22px}
 #motos{display:grid;gap:12px;width:min(100%,460px);grid-template-columns:minmax(0,1fr)}
@@ -165,7 +176,7 @@ dt{font-size:14px}dd{margin:0;font-size:24px;line-height:1.2}
     <path d="M172 62q0-42 42-42 40 0 42 40l-4 24q-20 12-52 8-28-4-28-30z" fill="#fff8e7"/><path d="M172 62q0-42 42-42-24 16-22 40 2 22 12 32-32-4-32-30z" fill="#e2d5c8"/>
     <path d="M222 44h33q3 14 0 28h-29q-10-14-4-28z" fill="#2b1640"/><path d="M230 49h18l-6 9h-14z" fill="#7d6fa0"/><path d="M184 30q28-14 56 0" stroke="#ff4d5e" stroke-width="7" fill="none"/>
   </svg>
-  <div class="foot"><button class="go" id="play">Arrancar</button><div class="btns"><button class="alt" id="mis1">Misiones</button><button class="alt" id="car1">Carreras</button><button class="alt" id="gar1">Garaje</button></div><p>Desliza o toca a los lados. En el computador, flechas ← →. Cambia la cámara con el botón o la tecla C</p><p id="best0" hidden></p></div>
+  <div class="foot"><button class="go" id="play">Arrancar</button><div class="btns"><button class="alt" id="dia1">Premio diario</button><button class="alt" id="mis1">Misiones</button><button class="alt" id="car1">Carreras</button><button class="alt" id="gar1">Garaje</button></div><p>Desliza o toca a los lados. En el computador, flechas ← →. Cambia la cámara con el botón o la tecla C</p><p id="best0" hidden></p></div>
 </section>
 
 <section class="screen" id="pause" hidden><div class="card"><h2>En pausa</h2><div class="mis" id="misP"></div><h3>Cámara</h3><div class="btns" id="camaras"></div><h3>Gráficos</h3><div class="btns" id="graficos"><button class="alt" id="g-auto" data-g="auto">Automáticos</button><button class="alt" id="g-altos" data-g="altos">Altos</button><button class="alt" id="g-livianos" data-g="livianos">Livianos</button></div><p id="fps"></p><div class="btns"><button class="go" id="resume">Seguir</button><button class="alt" id="mute">Sonido</button></div></div></section>
@@ -179,7 +190,7 @@ dt{font-size:14px}dd{margin:0;font-size:24px;line-height:1.2}
   <div class="mis" id="misO"></div>
   <p id="meta"></p>
   <button class="go" id="again">Otra vuelta</button>
-  <div class="btns"><button class="alt" id="car2">Carreras</button><button class="alt" id="mis2">Misiones</button><button class="alt" id="gar2">Garaje</button><button class="alt" id="reto">Copiar reto</button></div>
+  <div class="btns"><button class="alt hay" id="dia2" hidden>Premio diario</button><button class="alt" id="car2">Carreras</button><button class="alt" id="mis2">Misiones</button><button class="alt" id="gar2">Garaje</button><button class="alt" id="reto">Copiar reto</button></div>
 </div></section>
 
 <div id="guia" role="status" hidden></div>
@@ -196,9 +207,18 @@ dt{font-size:14px}dd{margin:0;font-size:24px;line-height:1.2}
   <button class="alt" id="volver3">Volver</button>
 </section>
 
+<section class="screen" id="diario" hidden>
+  <h2>Premio diario</h2><p id="diaT" role="status"></p>
+  <ol id="dias"></ol>
+  <button class="go" id="cobrar"></button>
+  <button class="alt" id="volver4">Volver</button>
+</section>
+
 <section class="screen" id="tareas" hidden>
   <h2>Misiones</h2><p id="rango" class="num"></p><p id="rangoD"></p>
   <div class="card"><div class="mis" id="misT"></div></div>
+  <h3>Retos de la semana</h3><p id="retosD"></p>
+  <div class="card"><div class="mis" id="misS"></div></div>
   <h3>Logros</h3><div id="logros"></div>
   <button class="go" id="volver2">Volver</button>
 </section>
@@ -249,6 +269,15 @@ const MISIONES = [
   { id: 'm14', t: 'Llega a una racha de 8 entregas', k: 'racha', n: 8, turno: 1, p: 60000 },
   { id: 'm15', t: 'Gana $220.000 en un turno', k: 'plata', n: 220000, turno: 1, p: 80000 }
 ];
+// Premio diario: uno por día, en este orden. Si se falta un día se sigue donde iba, nunca se vuelve a empezar
+const DIARIOS = [5000, 8000, 10000, 15000, 20000, 25000, 50000];
+// Retos de la semana: cada lunes sale uno de cada grupo, los mismos para todos. Los grupos tienen largos distintos para que la mezcla tarde en repetirse
+const RETOS = [
+  [['Haz 20 entregas', 'ent', 20], ['Recoge 120 monedas', 'monedas', 120], ['Toma bien 12 cruces', 'rutas', 12], ['Tómate 6 cholados', 'cholado', 6], ['Pasa raspando 25 veces', 'raspa', 25]].map(q => [...q, 20000]),
+  [['Haz 45 entregas', 'ent', 45], ['Gana $500.000 en total', 'plata', 500000], ['Toma bien 25 cruces', 'rutas', 25], ['Pasa raspando 50 veces', 'raspa', 50]].map(q => [...q, 35000]),
+  [['Llega a una racha de 7 entregas', 'racha', 7, 60000, 1], ['Entrega 6 pedidos bajo el aguacero', 'lluvia', 6, 60000], ['Haz 7 entregas sin estrellarte', 'limpias', 7, 60000, 1]]
+];
+const BONO = 50000;   // por cumplir los tres
 // Rangos: suben con las misiones cumplidas; cada uno paga 10 % más por entrega
 const RANGOS = [[0, 'Aprendiz'], [3, 'Domiciliario'], [6, 'Veterano'], [10, 'Duro del barrio'], [15, 'Leyenda de Cali']];
 const LOGROS = [
@@ -303,13 +332,23 @@ try {
 const leer = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem(k))); } catch { return d; } };
 const mision = leer('domi-misiones', { hechas: [], prog: {} });
 const tot = leer('domi-totales', { vistos: [] }), logros = leer('domi-logros', { ya: [] });
+const premios = leer('domi-premios', { d: 0, r: 0, s: 0, hechas: [], prog: {} });   // d: último día cobrado, r: cuántos ha cobrado, s: semana de los retos
+const dia = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5), semana = () => Math.floor((dia() + 3) / 7);   // días y semanas (de lunes a domingo) en hora local
+const guardaPremios = () => save('domi-premios', JSON.stringify(premios));
+const hayPremio = () => dia() > premios.d || premios.d > dia() + 1;      // lo segundo: alguien corrigió un reloj que estaba adelantado
+function retos() {
+  const s = semana(); if (!viva() && (s > premios.s || premios.s > s + 1)) Object.assign(premios, { s, hechas: [], prog: {} });
+  const ya = [];                                // si dos grupos sacan lo mismo, el segundo pasa al siguiente de su lista
+  return RETOS.map((q, i) => { let j = premios.s; while (ya.includes(q[j % q.length][1])) j++; const [t, k, n, p, turno] = q[j % q.length]; ya.push(k); return { id: 's' + i, t, k, n, p, turno, sem: 1 }; });
+}
 let guiaGiro = false; try { guiaGiro = !!localStorage.getItem('domi-giro'); } catch {}
 const MAXIMOS = ['racha', 'limpias'];          // se guarda el mejor turno, no la suma
 const activas = () => MISIONES.filter(m => !mision.hechas.includes(m.id)).slice(0, 3);
 const rango = () => RANGOS.reduce((a, q, i) => mision.hechas.length >= q[0] ? i : a, 0);
 const viva = () => g && !g.cerrado;
 const total = k => k === 'motos' ? mias.length : k === 'victorias' ? tot.victorias || 0 : k === 'barrios' ? tot.vistos.length : !viva() ? tot[k] || 0 : MAXIMOS.includes(k) ? Math.max(tot[k] || 0, g.st[k]) : (tot[k] || 0) + g.st[k];
-const llevo = m => mision.hechas.includes(m.id) ? m.n : Math.min(m.n, (m.turno ? 0 : mision.prog[m.id] || 0) + (g && (m.turno || viva()) ? m.k === 'plata' ? g.plata : g.st[m.k] : 0));
+const libro = m => m.sem ? premios : mision;   // dónde se anota el avance de cada una
+const llevo = m => libro(m).hechas.includes(m.id) ? m.n : Math.min(m.n, (m.turno ? 0 : libro(m).prog[m.id] || 0) + (g && (m.turno || viva()) ? m.k === 'plata' ? g.plata : g.st[m.k] : 0));
 const lluvia = () => { const d = g.dist - AJUSTES.lluvia, f = AJUSTES.noche - 1500 - g.dist; return Math.max(0, Math.min(1, d / 1200, f / 1200)); };
 const noche = () => Math.max(0, Math.min(1, (g.dist - AJUSTES.noche) / 2500));
 
@@ -454,15 +493,21 @@ function revisar() {
     ahorro += m.p; g.premios += m.p; save('domi-ahorro', ahorro); play('power'); avisos.push(`Misión cumplida: ${m.t}. +${plata(m.p)}`);
     if (rango() > antes) avisos.push(`Subiste a ${RANGOS[rango()][1]}`);
   }
+  const rs = g.retos;
+  for (const m of rs) if (!premios.hechas.includes(m.id) && llevo(m) >= m.n) {
+    let p = m.p; premios.hechas.push(m.id); avisos.push(`Reto cumplido: ${m.t}. +${plata(p)}`);
+    if (rs.every(q => premios.hechas.includes(q.id))) { p += BONO; avisos.push(`¡Los tres retos de la semana! +${plata(BONO)}`); }
+    ahorro += p; g.premios += p; save('domi-ahorro', ahorro); guardaPremios(); play('power');
+  }
   verLogros();
 }
 function verLogros() {
   for (const l of LOGROS) if (!logros.ya.includes(l.id) && total(l.k) >= l.v) { logros.ya.push(l.id); save('domi-logros', JSON.stringify(logros)); avisos.push(`Logro: ${l.n}`); }
 }
 function cerrar() {                            // pasa lo del turno a los totales
-  for (const m of g.mis) if (!m.turno && !mision.hechas.includes(m.id)) mision.prog[m.id] = llevo(m);
+  for (const m of [...g.mis, ...g.retos]) if (!m.turno && !libro(m).hechas.includes(m.id)) libro(m).prog[m.id] = llevo(m);
   for (const k in g.st) tot[k] = total(k);
-  g.cerrado = true; save('domi-misiones', JSON.stringify(mision)); save('domi-totales', JSON.stringify(tot));
+  g.cerrado = true; guardaPremios(); save('domi-misiones', JSON.stringify(mision)); save('domi-totales', JSON.stringify(tot));
 }
 function pasoFx(dt) {
   for (const f of g.fx) { f.t -= dt; if (f.text) f.y -= 45 * dt; else { f.x += f.vx * dt; f.y += f.vy * dt; } }
@@ -1046,11 +1091,29 @@ function tareas() {
   const q = rango(), sig = RANGOS[q + 1], h = mision.hechas.length;
   $('rango').textContent = RANGOS[q][1];
   $('rangoD').textContent = (q ? `Ganas ${q * 10} % más por entrega. ` : '') + (sig ? `Cumple ${sig[0] - h} ${sig[0] - h === 1 ? 'misión' : 'misiones'} para ser ${sig[1]}.` : 'Llegaste al rango más alto.');
-  $('misT').innerHTML = activas().map(m => { const v = m.turno ? 0 : mision.prog[m.id] || 0, f = m.k === 'plata' ? plata : String; return `<div><p><span>${m.t}</span><b>+${plata(m.p)}</b></p>${m.turno ? '' : barra(v, m.n)}<small>${m.turno ? 'En un solo turno' : `Llevas ${f(v)} de ${f(m.n)}`}</small></div>`; }).join('') || '<p>Cumpliste todas las misiones. ¡Qué nota!</p>';
+  const filaT = m => { const ya = libro(m).hechas.includes(m.id), v = m.turno ? 0 : libro(m).prog[m.id] || 0, f = m.k === 'plata' ? plata : String; return `<div class="${ya ? 'ok' : ''}"><p><span>${m.t}</span><b>${ya ? 'Cumplido' : '+' + plata(m.p)}</b></p>${ya ? barra(1, 1) : m.turno ? '' : barra(v, m.n)}<small>${ya ? `Ganaste ${plata(m.p)}` : m.turno ? 'En un solo turno' : `Llevas ${f(v)} de ${f(m.n)}`}</small></div>`; };
+  $('misT').innerHTML = activas().map(filaT).join('') || '<p>Cumpliste todas las misiones. ¡Qué nota!</p>';
+  const rs = retos(), dias = 7 - (dia() + 3) % 7; $('misS').innerHTML = rs.map(filaT).join('');
+  $('retosD').textContent = (rs.every(m => premios.hechas.includes(m.id)) ? '¡Cumpliste los tres! ' : `Cumple los tres y ganas ${plata(BONO)} más. `) + (dias === 1 ? 'Mañana salen otros.' : `En ${dias} días salen otros.`);
   $('logros').innerHTML = LOGROS.map(l => { const ya = logros.ya.includes(l.id), v = Math.min(l.v, total(l.k)); return `<div class="logro${ya ? ' on' : ''}">${medalla}<b>${l.n}</b><span>${l.d}</span>${ya ? '<span>Conseguido</span>' : barra(v, l.v) + `<span>${v} de ${l.v}</span>`}</div>`; }).join('');
   $('tareas').hidden = false; $('tareas').scrollTop = 0;
 }
 $('mis1').onclick = $('mis2').onclick = tareas; $('volver2').onclick = () => { $('tareas').hidden = true; };
+/* Premio diario */
+function verDiario() {
+  const hay = hayPremio(), va = hay ? premios.r % 7 : (premios.r - 1) % 7 + 1;       // va: cuántos lleva de esta tanda de siete
+  $('dia1').classList.toggle('hay', hay); $('dia2').hidden = !hay;
+  $('dias').innerHTML = DIARIOS.map((p, i) => `<li class="${i < va ? 'ya' : hay && i === va ? 'hoy' : ''}"><span>Día ${i + 1}</span><b class="num">${plata(p)}</b><small>${i < va ? 'Cobrado' : hay && i === va ? 'Hoy' : '&nbsp;'}</small></li>`).join('');
+  $('cobrar').disabled = !hay; $('cobrar').textContent = hay ? 'Cobrar ' + plata(DIARIOS[va]) : 'Vuelve mañana';
+  $('diaT').textContent = hay ? 'Entra cada día y cobra. Si faltas, sigues donde ibas.' : `Tienes ${plata(ahorro)}. Mañana te esperan ${plata(DIARIOS[va % 7])}.`;
+}
+$('dia1').onclick = $('dia2').onclick = () => { verDiario(); $('diario').hidden = false; $('diario').scrollTop = 0; };
+$('volver4').onclick = () => { $('diario').hidden = true; };
+$('cobrar').onclick = () => {
+  if (!hayPremio()) return verDiario();
+  ahorro += DIARIOS[premios.r % 7]; premios.r++; premios.d = dia(); save('domi-ahorro', ahorro); guardaPremios(); audio(); play('power'); verDiario(); meta();
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden) verDiario(); }); verDiario();
 /* ====== Carreras en vivo ====== */
 // Cada página cuenta su propio estado (presencia) y lee el de las demás. No se guarda nada en ningún servidor.
 let sala = null, apodo = '', salaEstado = 'Conectando…';
@@ -1154,18 +1217,18 @@ $('cam').onclick = e => { otraCamara(); e.currentTarget.blur(); };
 $('camaras').onclick = e => { const c = CAMARAS.find(q => q.id === e.target.dataset?.c); if (c) { ponCamara(c); if (mode === 'pause') render(0, .4); } };
 $('graficos').onclick = e => { const q = e.target.dataset?.g; if (q) { ponGraficos(q); if (mode === 'pause') render(0, .01); } };
 $('tres').addEventListener('load', () => { crear3d(); verCamara(); }); crear3d(); size(); verCamara();
-function go(vs) { if (vs !== true) { if (sala && $('carreras').hidden) publica({ s: null, go: null }); carrera = null; } $('tabla').hidden = true; audio(); avisos.length = 0; avisoT = 0; $('aviso').hidden = true; g = fresh(); llenar(); visitar(); crear3d(); rel = calm ? 0 : 2.3; rumboAnt = 0; norte = 0; verCamara(); if (en3d() && !vioCam) { vioCam = true; save('domi-vio-camara', '1'); avisos.push('Con el botón de la cámara cambias la vista'); } last.v = -1; mode = 'play'; $('start').hidden = $('over').hidden = $('pause').hidden = true; $('hud').hidden = false; $('pbtn').hidden = !!carrera; document.activeElement?.blur(); }
+function go(vs) { if (vs !== true) { if (sala && $('carreras').hidden) publica({ s: null, go: null }); carrera = null; } $('tabla').hidden = true; audio(); avisos.length = 0; avisoT = 0; $('aviso').hidden = true; const rs = (g = null, retos()); g = fresh(); g.retos = rs; llenar(); visitar(); crear3d(); rel = calm ? 0 : 2.3; rumboAnt = 0; norte = 0; verCamara(); if (en3d() && !vioCam) { vioCam = true; save('domi-vio-camara', '1'); avisos.push('Con el botón de la cámara cambias la vista'); } last.v = -1; mode = 'play'; $('start').hidden = $('over').hidden = $('pause').hidden = true; $('hud').hidden = false; $('pbtn').hidden = !!carrera; document.activeElement?.blur(); }
 function end(why) {
   if (mode !== 'play') return; mode = 'over'; play('end'); $('guia').hidden = true;
   if (carrera) { publica({ s: 'fin', go: null, t: Math.round(g.dur * 10) / 10, p: g.plata, d: Math.round(g.dist), v: 0 }); ultima = carrera; ultima.mio = { s: 'fin', d: g.dist, t: Math.round(g.dur * 10) / 10, p: g.plata }; carrera = null; $('tabla').hidden = true; }
   else ultima = null;
   for (const i of ['podio', 'podioT']) $(i).hidden = !ultima; for (const i of ['stars', 'sig']) $(i).hidden = !!ultima; verPodio();
-  revisar(); cerrar(); ahorro += g.plata; save('domi-ahorro', ahorro); meta();
+  revisar(); cerrar(); verDiario(); ahorro += g.plata; save('domi-ahorro', ahorro); meta();
   const rec = g.plata > best; if (rec) { best = g.plata; save('domi-record', best); }
   $('why').textContent = why; $('total').textContent = plata(g.plata); $('sEnt').textContent = g.ent; $('sRac').textContent = g.mejor; $('sBest').textContent = plata(best); $('rec').hidden = !rec;
   const E = AJUSTES.estrellas, ns = E.filter(v => g.plata >= v).length;
   $('stars').innerHTML = E.map((v, i) => `<svg viewBox="0 0 24 24" class="${i < ns ? 'on' : ''}"><path d="m12 1.500 3.200 6.900 7.500.900-5.500 5.200 1.400 7.400L12 18.300l-6.600 3.600 1.400-7.400L1.300 9.300l7.500-.900z"/></svg>`).join(''); $('stars').setAttribute('aria-label', ns + ' de 3 estrellas');
-  $('sig').textContent = (ns < 3 ? 'Siguiente estrella: ' + plata(E[ns]) : '¡Turno perfecto!') + (g.premios ? `. Misiones: +${plata(g.premios)}` : ''); lista('misO', g.mis);
+  $('sig').textContent = (ns < 3 ? 'Siguiente estrella: ' + plata(E[ns]) : '¡Turno perfecto!') + (g.premios ? `. Misiones y retos: +${plata(g.premios)}` : ''); lista('misO', g.mis);
   setTimeout(() => { if (mode === 'over') { $('hud').hidden = true; $('over').hidden = false; $('over').scrollTop = 0; } }, 700);
 }
 function pause(on) { if (on && carrera) return; if (on && mode === 'play') { mode = 'pause'; verGraficos(); lista('misP', g.mis); $('pause').hidden = false; } else if (!on && mode === 'pause') { audio(); mode = 'play'; $('pause').hidden = true; document.activeElement?.blur(); } }
@@ -1210,7 +1273,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Para pruebas desde la consola
-window.domi = { get g() { return g; }, get mode() { return mode; }, get giro() { return 720 * (moto.giro || 1) * (g ? 1 - .14 * lluvia() : 1); }, go, move, update, AJUSTES, nuevoCruce, get carrera() { return carrera; }, camara: i => ponCamara(CAMARAS[i]), get T3() { return T3; }, render };
+window.domi = { premios, retos, get ahorro() { return ahorro; }, get g() { return g; }, get mode() { return mode; }, get giro() { return 720 * (moto.giro || 1) * (g ? 1 - .14 * lluvia() : 1); }, go, move, update, AJUSTES, nuevoCruce, get carrera() { return carrera; }, camara: i => ponCamara(CAMARAS[i]), get T3() { return T3; }, render };
 }
 </script>
 </body>
