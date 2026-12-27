@@ -30,6 +30,7 @@
           "x": { ".validate": "newData.isNumber()" },
           "n": { ".validate": "newData.isString() && newData.val().length <= 14" },
           "m": { ".validate": "newData.isString() && newData.val().length <= 12" },
+          "k": { ".validate": "newData.isString() && newData.val().length <= 12" },
           "s": { ".validate": "newData.isString() && newData.val().matches(/^(sala|lista|corre|fin)$/)" },
           "r": { ".validate": "newData.isString() && newData.val().length <= 40" },
           "d": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000" },

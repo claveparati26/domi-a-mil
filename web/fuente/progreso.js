@@ -1,5 +1,5 @@
 // Qué parte del guardado local viaja a la cuenta y cómo se junta con lo que ya había en ella
-export const CLAVES = ['domi-ahorro', 'domi-record', 'domi-motos', 'domi-moto', 'domi-misiones', 'domi-totales', 'domi-logros', 'domi-premios', 'domi-apodo', 'domi-guia', 'domi-giro'];
+export const CLAVES = ['domi-ahorro', 'domi-record', 'domi-motos', 'domi-moto', 'domi-cascos', 'domi-casco', 'domi-misiones', 'domi-totales', 'domi-logros', 'domi-premios', 'domi-apodo', 'domi-guia', 'domi-giro'];
 const obj = s => { try { const o = JSON.parse(s); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } };
 const lista = v => Array.isArray(v) ? v : [];
 const unir = (a, b) => [...new Set([...lista(a), ...lista(b)])];
@@ -14,7 +14,7 @@ export const igual = (a, b) => CLAVES.every(k => (a[k] ?? null) === (b[k] ?? nul
 export function juntar(nube, local) {
   const r = { ...local, ...nube };
   for (const k of ['domi-ahorro', 'domi-record']) if (k in r) r[k] = String(mayor(nube[k], local[k]));
-  if (nube['domi-motos'] || local['domi-motos']) r['domi-motos'] = unir((nube['domi-motos'] || '').split(',').filter(Boolean), (local['domi-motos'] || '').split(',').filter(Boolean)).join();
+  for (const k of ['domi-motos', 'domi-cascos']) if (nube[k] || local[k]) r[k] = unir((nube[k] || '').split(',').filter(Boolean), (local[k] || '').split(',').filter(Boolean)).join();
   const mn = obj(nube['domi-misiones']), ml = obj(local['domi-misiones']);
   if (nube['domi-misiones'] || local['domi-misiones']) { const prog = {}; for (const k of unir(Object.keys(mn.prog || {}), Object.keys(ml.prog || {}))) prog[k] = mayor(mn.prog?.[k], ml.prog?.[k]); r['domi-misiones'] = JSON.stringify({ hechas: unir(mn.hechas, ml.hechas), prog }); }
   const tn = obj(nube['domi-totales']), tl = obj(local['domi-totales']);

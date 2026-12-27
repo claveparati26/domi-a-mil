@@ -7,4 +7,5 @@ const pr = (a, b) => JSON.parse(juntar({ 'domi-premios': JSON.stringify(a) }, b 
 const A = { d: 10, r: 4, s: 7, hechas: ['s0'], prog: { s1: 5 } };
 assert.deepEqual(pr(A, { d: 11, r: 2, s: 7, hechas: ['s2'], prog: { s1: 9 } }), { d: 11, r: 4, s: 7, hechas: ['s0', 's2'], prog: { s1: 9 } });
 assert.deepEqual(pr(A, { d: 12, r: 5, s: 8, hechas: [], prog: { s0: 1 } }), { d: 12, r: 5, s: 8, hechas: [], prog: { s0: 1 } }, 'semana nueva no hereda retos'); assert.deepEqual(pr(A), A);
+assert.equal(juntar({ 'domi-cascos': 'blanco,gato' }, { 'domi-cascos': 'blanco,rey' })['domi-cascos'], 'blanco,gato,rey');
 console.log('progreso: bien');

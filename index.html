@@ -113,7 +113,8 @@ dt{font-size:14px}dd{margin:0;font-size:24px;line-height:1.2}
 #cobrar:disabled{background:#e4dccb;color:#6b6078;cursor:default;box-shadow:none}
 #garaje h2{font-size:38px;color:var(--paper);line-height:1}
 #ahorro{color:var(--sun);font-size:22px}
-#motos{display:grid;gap:12px;width:min(100%,460px);grid-template-columns:minmax(0,1fr)}
+#garaje>h3{font:400 26px/1 "Lilita One",Impact,sans-serif;color:var(--paper);margin:8px 0 0}#garaje>p{color:#fff}
+:is(#motos,#cascos){display:grid;gap:12px;width:min(100%,460px);grid-template-columns:minmax(0,1fr)}
 .moto{background:var(--paper);border-radius:18px;padding:12px;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;box-shadow:0 5px 0 var(--ink)}
 .moto svg{width:52px;height:60px}
 .moto h3{margin:0;font:400 21px/1.1 "Lilita One",Impact,sans-serif}
@@ -121,7 +122,7 @@ dt{font-size:14px}dd{margin:0;font-size:24px;line-height:1.2}
 .moto button{background:var(--sun);border-radius:12px;font-size:17px;padding:8px 12px;min-height:44px}
 .moto button:disabled{background:#e4dccb;color:#6b6078;cursor:default}
 .moto.on{outline:5px solid var(--sun)}
-@media(min-width:820px){#motos{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,860px)}#garaje{justify-content:safe center}}
+@media(min-width:820px){:is(#motos,#cascos){grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,860px)}#garaje{justify-content:safe center}}
 </style>
 </head>
 <body>
@@ -172,9 +173,9 @@ dt{font-size:14px}dd{margin:0;font-size:24px;line-height:1.2}
     <path d="M176 172q34-14 62 8l-6 46" stroke="#27457a" stroke-width="27" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M222 238h32q8 0 8 10h-42z" fill="#fff8e7"/>
     <path d="M156 178q-6-62 30-82 26-6 36 16l-10 66z" fill="#ffd23f"/><path d="M156 178q-6-62 30-82-10 40 2 82z" fill="#e8a820"/>
     <path d="M204 116 236 148 282 142" stroke="#ffd23f" stroke-width="19" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="284" cy="141" r="10" fill="#a8623f"/>
-    <path d="M196 82h26v22h-26z" fill="#8c4e31"/>
-    <path d="M172 62q0-42 42-42 40 0 42 40l-4 24q-20 12-52 8-28-4-28-30z" fill="#fff8e7"/><path d="M172 62q0-42 42-42-24 16-22 40 2 22 12 32-32-4-32-30z" fill="#e2d5c8"/>
-    <path d="M222 44h33q3 14 0 28h-29q-10-14-4-28z" fill="#2b1640"/><path d="M230 49h18l-6 9h-14z" fill="#7d6fa0"/><path d="M184 30q28-14 56 0" stroke="#ff4d5e" stroke-width="7" fill="none"/>
+    <path d="M196 82h26v22h-26z" fill="#8c4e31"/><g id="adorno"></g>
+    <path d="M172 62q0-42 42-42 40 0 42 40l-4 24q-20 12-52 8-28-4-28-30z" fill="var(--casco,#fff8e7)"/><path d="M172 62q0-42 42-42-24 16-22 40 2 22 12 32-32-4-32-30z" fill="var(--casco2,#e2d5c8)"/>
+    <path d="M222 44h33q3 14 0 28h-29q-10-14-4-28z" fill="#2b1640"/><path d="M230 49h18l-6 9h-14z" fill="#7d6fa0"/><path d="M184 30q28-14 56 0" stroke="var(--franja,#ff4d5e)" stroke-width="7" fill="none"/>
   </svg>
   <div class="foot"><button class="go" id="play">Arrancar</button><div class="btns"><button class="alt" id="dia1">Premio diario</button><button class="alt" id="mis1">Misiones</button><button class="alt" id="car1">Carreras</button><button class="alt" id="gar1">Garaje</button></div><p>Desliza o toca a los lados. En el computador, flechas ← →. Cambia la cámara con el botón o la tecla C</p><p id="best0" hidden></p></div>
 </section>
@@ -225,7 +226,10 @@ dt{font-size:14px}dd{margin:0;font-size:24px;line-height:1.2}
 
 <section class="screen" id="garaje" hidden>
   <h2>Garaje</h2><p id="ahorro" class="num"></p>
+  <h3>Motos</h3>
   <div id="motos"></div>
+  <h3>Cascos</h3><p>Los cascos cambian tu pinta, no la moto.</p>
+  <div id="cascos"></div>
   <button class="go" id="volver">Volver</button>
 </section>
 
@@ -244,13 +248,35 @@ const AJUSTES = {
   enlace: '',          // enlace público del juego: se agrega al texto de "Copiar reto"
   lluvia: 10000, noche: 22000   // distancia a la que empieza cada una
 };
-// Motos del garaje. giro: rapidez al cambiar de carril · vidas: extra · cholado: segundos extra
+// Motos del garaje. giro: rapidez al cambiar de carril · vidas: extra · tiempo y cholado: segundos extra · cobro: parte de más por entrega · iman: atrae monedas · x: piezas que lleva puestas
 const MOTOS = [
-  { id: 'clasica', n: 'La clásica', d: 'Fiel y sin mañas.', p: 0, c: '#ff4d5e', c2: '#ff8a84' },
-  { id: 'agil', n: 'La culebrera', d: 'Cambia de carril más rápido.', p: 100000, c: '#7b4fa3', c2: '#a987cf', giro: 1.35 },
-  { id: 'dura', n: 'La aguantadora', d: 'Trae una vida más.', p: 300000, c: '#2f7fd0', c2: '#83b9ee', vidas: 1 },
-  { id: 'dulce', n: 'La azucarada', d: 'El cholado dura 8 segundos.', p: 600000, c: '#f08a24', c2: '#ffc070', cholado: 3 }
+  { id: 'clasica', n: 'La clásica', d: 'Fiel y sin mañas.', p: 0, c: '#ff4d5e', c2: '#ff8a84', x: [] },
+  { id: 'agil', n: 'La culebrera', d: 'Cambia de carril más rápido.', p: 100000, c: '#7b4fa3', c2: '#a987cf', giro: 1.35, x: ['escape'] },
+  { id: 'dura', n: 'La aguantadora', d: 'Trae una vida más.', p: 300000, c: '#2f7fd0', c2: '#83b9ee', vidas: 1, x: ['maletas'] },
+  { id: 'temprana', n: 'La madrugadora', d: 'Arranca con 10 segundos más.', p: 450000, c: '#2fa866', c2: '#8fdca8', tiempo: 10, x: ['cupula'] },
+  { id: 'dulce', n: 'La azucarada', d: 'El cholado dura 8 segundos.', p: 600000, c: '#f08a24', c2: '#ffc070', cholado: 3, x: ['aleron'] },
+  { id: 'propina', n: 'La de las propinas', d: 'Cada entrega paga 15 % más.', p: 900000, c: '#e0559a', c2: '#ffa3cd', cobro: .15, x: ['maletas', 'cupula'] },
+  { id: 'iman', n: 'La imán', d: 'Atrae las monedas de los carriles vecinos.', p: 1300000, c: '#1fb5c4', c2: '#9ff0f2', iman: 1, x: ['neon', 'escape'] },
+  { id: 'leyenda', n: 'La leyenda', d: 'Ágil, con una vida más y 20 % más por entrega.', p: 2500000, c: '#33293f', c2: '#ffd23f', giro: 1.35, vidas: 1, cobro: .2, x: ['neon', 'escape', 'aleron', 'cupula'] }
 ];
+// Cascos: solo cambian la pinta. c: color · c2: sombra · b: franja · x: adorno · a: color del adorno
+const CASCOS = [
+  { id: 'blanco', n: 'El de siempre', p: 0, c: '#fff8e7', c2: '#e2d5c8', b: '#ff4d5e' },
+  { id: 'sereno', n: 'El sereno', p: 40000, c: '#443c5c', c2: '#332b49', b: '#ffd23f' },
+  { id: 'cielo', n: 'El cielito', p: 60000, c: '#7cc8ee', c2: '#55a3cc', b: '#fff8e7' },
+  { id: 'feria', n: 'La feria', p: 100000, c: '#ff7eb0', c2: '#dc578c', b: '#fff8e7', x: 'flor', a: '#ffd23f' },
+  { id: 'gato', n: 'El gato', p: 150000, c: '#f59a3c', c2: '#d0752a', b: '#fff8e7', x: 'orejas', a: '#f59a3c' },
+  { id: 'cresta', n: 'El rebelde', p: 220000, c: '#7b4fa3', c2: '#5d3781', b: '#7b4fa3', x: 'cresta', a: '#8fe04f' },
+  { id: 'diablito', n: 'El diablito', p: 350000, c: '#e02f42', c2: '#ad1c33', b: '#2b1640', x: 'cuernos', a: '#ffb02e' },
+  { id: 'rey', n: 'El rey de la vía', p: 1000000, c: '#0fa3a3', c2: '#0a7c80', b: '#ffd23f', x: 'corona', a: '#ffd23f' }
+];
+const ADORNOS = {                              // de lado, por detrás del casco del dibujo grande
+  flor: a => `<g fill="${a}"><circle cx="172" cy="20" r="10"/><circle cx="190" cy="14" r="10"/><circle cx="162" cy="36" r="10"/><circle cx="176" cy="2" r="10"/><circle cx="158" cy="12" r="10"/></g><circle cx="172" cy="18" r="8" fill="#ff4d5e"/>`,
+  orejas: a => `<path d="M176 48 172 0l34 24zM222 22l30-22 2 46z" fill="${a}"/><path d="M182 32 180 13l16 13zM234 24l13-11 1 19z" fill="#ffd9c0"/>`,
+  cresta: a => `<path d="M168 66 144 48l22-6-10-24 25 7 3-25 21 16 16-18 9 22 20-6-6 26q-46-20-76 26z" fill="${a}"/>`,
+  cuernos: a => `<path d="M178 42q-28-10-24-46 12 20 38 24zM228 20q24-6 28-26 12 30-8 46z" fill="${a}"/>`,
+  corona: a => `<path d="M184 34 172-6l22 14 18-20 18 20 22-14-10 40q-30-14-58 0z" fill="${a}"/><circle cx="212" cy="10" r="5" fill="#ff4d5e"/>`
+};
 // Misiones: siempre hay tres activas, en este orden. turno: se cumple en un solo turno; si no, se acumula
 const MISIONES = [
   { id: 'm1', t: 'Haz 3 entregas en un turno', k: 'ent', n: 3, turno: 1, p: 10000 },
@@ -293,6 +319,7 @@ const LOGROS = [
   { id: 'l10', n: 'Trasnochador', d: 'Entrega 25 pedidos de noche', k: 'noche', v: 25 },
   { id: 'l11', n: 'Turista', d: 'Pasa por los 5 barrios', k: 'barrios', v: 5 },
   { id: 'l12', n: 'Coleccionista', d: 'Compra todas las motos', k: 'motos', v: MOTOS.length },
+  { id: 'l15', n: 'Pura pinta', d: 'Ten 4 cascos distintos', k: 'cascos', v: 4 },
   { id: 'l13', n: 'Campeón', d: 'Gana 3 carreras', k: 'victorias', v: 3 },
   { id: 'l14', n: 'Rey de la loma', d: 'Gana 20 carreras', k: 'victorias', v: 20 }
 ].filter(l => !(window.DOMI_APP && l.k === 'victorias'));   // la app de tienda todavía no trae carreras
@@ -322,11 +349,13 @@ let W = 420, H = 760, S = 1, mode = 'start', g = null, scroll = 0, clock = 0;
 let best = 0, muted = false;
 try { best = +localStorage.getItem('domi-record') || 0; muted = localStorage.getItem('domi-mudo') === '1'; } catch {}
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} window.DomiNube?.cambio(); };   // DomiNube: solo existe en la versión web, guarda en la cuenta
-let ahorro = 0, mias = ['clasica'], moto = MOTOS[0], guia = 0;   // guia: 0 mover, 1 entregar, 2 lista
+let ahorro = 0, mias = ['clasica'], moto = MOTOS[0], misCascos = ['blanco'], gorro = CASCOS[0], guia = 0;   // guia: 0 mover, 1 entregar, 2 lista
 try {
   ahorro = +localStorage.getItem('domi-ahorro') || 0;
   mias = [...new Set(['clasica', ...(localStorage.getItem('domi-motos') || '').split(',').filter(i => MOTOS.some(m => m.id === i))])];
   moto = MOTOS.find(m => m.id === localStorage.getItem('domi-moto') && mias.includes(m.id)) || MOTOS[0];
+  misCascos = [...new Set(['blanco', ...(localStorage.getItem('domi-cascos') || '').split(',').filter(i => CASCOS.some(m => m.id === i))])];
+  gorro = CASCOS.find(m => m.id === localStorage.getItem('domi-casco') && misCascos.includes(m.id)) || CASCOS[0];
   guia = localStorage.getItem('domi-guia') ? 2 : 0;
 } catch {}
 const leer = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem(k))); } catch { return d; } };
@@ -346,7 +375,7 @@ const MAXIMOS = ['racha', 'limpias'];          // se guarda el mejor turno, no l
 const activas = () => MISIONES.filter(m => !mision.hechas.includes(m.id)).slice(0, 3);
 const rango = () => RANGOS.reduce((a, q, i) => mision.hechas.length >= q[0] ? i : a, 0);
 const viva = () => g && !g.cerrado;
-const total = k => k === 'motos' ? mias.length : k === 'victorias' ? tot.victorias || 0 : k === 'barrios' ? tot.vistos.length : !viva() ? tot[k] || 0 : MAXIMOS.includes(k) ? Math.max(tot[k] || 0, g.st[k]) : (tot[k] || 0) + g.st[k];
+const total = k => k === 'motos' ? mias.length : k === 'cascos' ? misCascos.length : k === 'victorias' ? tot.victorias || 0 : k === 'barrios' ? tot.vistos.length : !viva() ? tot[k] || 0 : MAXIMOS.includes(k) ? Math.max(tot[k] || 0, g.st[k]) : (tot[k] || 0) + g.st[k];
 const libro = m => m.sem ? premios : mision;   // dónde se anota el avance de cada una
 const llevo = m => libro(m).hechas.includes(m.id) ? m.n : Math.min(m.n, (m.turno ? 0 : libro(m).prog[m.id] || 0) + (g && (m.turno || viva()) ? m.k === 'plata' ? g.plata : g.st[m.k] : 0));
 const lluvia = () => { const d = g.dist - AJUSTES.lluvia, f = AJUSTES.noche - 1500 - g.dist; return Math.max(0, Math.min(1, d / 1200, f / 1200)); };
@@ -404,7 +433,7 @@ let carrera = null, ultima = null;              // carrera en curso · última t
 const mejora = k => carrera ? 0 : moto[k] || 0;
 function fresh() {
   const v = AJUSTES.vidas + mejora('vidas');
-  return { t: AJUSTES.tiempo, max: AJUSTES.tiempo, vidas: v, maxV: v, zona: 0, plata: 0, ent: 0, racha: 0, mejor: 0,
+  const seg = AJUSTES.tiempo + mejora('tiempo'); return { t: seg, max: seg, vidas: v, maxV: v, zona: 0, plata: 0, ent: 0, racha: 0, mejor: 0,
     lane: 1, px: laneX(1), sp: 220, dist: 0, items: [], fx: [], row: 500, safe: 1, side: R() < .5 ? 0 : 3, cli: 1900, cliente: null,
     inv: 0, azucar: 0, shake: 0, since: 0,
     st: { ent: 0, racha: 0, limpias: 0, raspa: 0, monedas: 0, cholado: 0, rutas: 0, lluvia: 0, noche: 0 }, limpia: 0,
@@ -526,6 +555,7 @@ function update(dt) {
   if (cr) { cr.y += dy; if (cr.y > H + 720) g.cruce = null; }
   else if (g.prox) { g.prox = false; g.cruce = nuevoCruce(-1000 - LEJ, pick([-1, -1, 1, 1, 0])); }
   g.inv = Math.max(0, g.inv - dt); g.azucar = Math.max(0, g.azucar - dt); g.shake = Math.max(0, g.shake - dt);
+  if (mejora('iman')) for (const i of g.items) if (i.k === 'moneda' && Math.abs(i.y - py) < 200 && Math.abs(i.x - g.px) < 130) i.x += (g.px - i.x) * Math.min(1, dt * 9);
   const dx = laneX(g.lane) - g.px; g.tilt = Math.max(-1, Math.min(1, dx / 50)); g.px += Math.sign(dx) * Math.min(Math.abs(dx), 720 * (mejora('giro') || 1) * (1 - .14 * lluvia()) * dt);
   if (g.row <= 0) spawnRow();
   const z = g.dist > AJUSTES.noche ? 2 : g.dist > AJUSTES.lluvia ? 1 : 0;
@@ -559,7 +589,7 @@ function update(dt) {
     if (!c.done && Math.abs(c.y - py) < 62 && g.lane === c.side && Math.abs(dx) < 30) {
       c.done = 'ok'; g.ent++; g.racha++; g.mejor = Math.max(g.mejor, g.racha);
       g.st.ent++; g.st.racha = g.mejor; g.st.limpias = Math.max(g.st.limpias, ++g.limpia); if (lluvia() > .3) g.st.lluvia++; if (noche() > .3) g.st.noche++;
-      const m = Math.min(5, g.racha), p = Math.round(AJUSTES.pagoEntrega * m * g.bono / 100) * 100; g.plata += p; g.t = Math.min(g.max, g.t + AJUSTES.extra);
+      const m = Math.min(5, g.racha), p = Math.round(AJUSTES.pagoEntrega * m * g.bono * (1 + mejora('cobro')) / 100) * 100; g.plata += p; g.t = Math.min(g.max, g.t + AJUSTES.extra);
       say(pick(FRASES.bien) + ' +' + plata(p), laneX(c.side), py - 90, '#ffd23f', 1); puff(g.px, py, '#4fd0c6', 14); play('ok'); nuevo(); if (guia < 2) { guia = 2; save('domi-guia', '1'); }
     } else if (!c.done && c.y > py + 62) { c.done = 'no'; g.racha = 0; say(pick(FRASES.mal), laneX(c.side), py - 90, '#fff', 1); play('bad'); nuevo(); }
     if (c.y > H + 80) g.cliente = null;
@@ -697,11 +727,14 @@ function rider() {
   x.save(); x.translate(g.px + off(y), y); x.rotate((g.tilt || 0) * .22 + inclina(y));
   if (g.azucar > 0 && (g.azucar > 1.2 || Math.sin(clock * 25) > 0)) { oval(0, 0, 40, 54, '#ffd23f55'); oval(0, 0, 32, 46, '#ff7eb055'); for (let i = 0; i < 4; i++) box(-22 + i * 14, 50 + (clock * 200 + i * 17) % 30, 4, 24, 2, '#fff'); }
   oval(9, 9, 20, 40, '#1d132955'); box(-5, -43, 10, 24, 5, '#1d1329'); box(-5, 24, 10, 22, 5, '#1d1329');
+  if (moto.x.includes('neon')) oval(0, 4, 30, 48, moto.c2 + '66'); if (moto.x.includes('escape')) { box(-15, 8, 6, 40, 3, '#cfc8d8'); box(9, 8, 6, 40, 3, '#cfc8d8'); } if (moto.x.includes('maletas')) { box(-26, 6, 10, 28, 4, '#2b1640'); box(16, 6, 10, 28, 4, '#2b1640'); }
   box(-10, -36, 20, 64, 9, moto.c); box(-10, -36, 8, 64, 5, moto.c2); dot(0, -34, 6, '#fff6c9');
   x.strokeStyle = '#cfc8d8'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(-20, -21); x.lineTo(20, -21); x.stroke();
   x.strokeStyle = '#ffd23f'; x.lineWidth = 9; x.beginPath(); x.moveTo(-11, 0); x.lineTo(-18, -18); x.moveTo(11, 0); x.lineTo(18, -18); x.stroke(); dot(-18, -20, 5, '#a8623f'); dot(18, -20, 5, '#a8623f');
   box(-15, -9, 30, 24, 10, '#ffd23f'); box(-18, 8, 36, 32, 5, '#0a7c80'); box(-18, 8, 36, 26, 5, '#0fa3a3'); box(-18, 8, 36, 6, 3, '#4fd0c6'); dot(0, 23, 7, '#fff8e7');
-  dot(0, -7, 13, '#fff8e7'); x.fillStyle = '#2b1640'; x.beginPath(); x.arc(0, -8, 12, Math.PI * 1.15, Math.PI * 1.85); x.fill(); x.fillStyle = moto.c; x.fillRect(-2.500, -9, 5, 14);
+  if (moto.x.includes('aleron')) box(-22, 40, 44, 7, 3, moto.c2); if (moto.x.includes('cupula')) box(-11, -33, 22, 7, 3, '#b9dcf2');
+  dot(0, -7, 13, gorro.c); x.fillStyle = '#2b1640'; x.beginPath(); x.arc(0, -8, 12, Math.PI * 1.15, Math.PI * 1.85); x.fill(); x.fillStyle = gorro.b; x.fillRect(-2.500, -9, 5, 14);
+  const ad = gorro.a; if (gorro.x === 'orejas' || gorro.x === 'cuernos') for (const l of [-1, 1]) { x.fillStyle = ad; x.beginPath(); x.moveTo(l * 4, -3); x.lineTo(l * 13, -1); x.lineTo(l * (gorro.x === 'orejas' ? 11 : 16), -14); x.fill(); } else if (gorro.x === 'cresta') box(-3.5, -14, 7, 24, 3, ad); else if (gorro.x === 'corona') { for (let i = 0; i < 6; i++) dot(Math.cos(i * 1.047) * 8, -5 + Math.sin(i * 1.047) * 8, 3.4, ad); } else if (gorro.x === 'flor') { for (let i = 0; i < 5; i++) dot(8 + Math.cos(i * 1.257) * 4.5, 0 + Math.sin(i * 1.257) * 4.5, 3, ad); dot(8, 0, 2.5, '#ff4d5e'); }
   x.restore();
 }
 function clima() {
@@ -767,7 +800,7 @@ function render(dt, real) {
     if (!calm) { x.translate(W / 2, g.cruce.y); x.rotate(q.d * Math.PI / 2); x.translate(-W / 2, -q.cr.y); }
     V = nueva; x.globalAlpha = e; calle(q.items, q.cliente); x.globalAlpha = 1; x.restore();
   }
-  if (!q) for (const v of rivales(dt)) { const y = PY() - (v.vis - g.dist); if (y < -80 || y > H + 80) continue; const a = laneX(v.l) + off(y) + (v.l === g.lane && Math.abs(y - PY()) < 90 ? 27 : 0); box(a - 9, y - 40, 18, 80, 9, v.m.c); box(a - 16, y + 6, 32, 30, 5, '#0fa3a3'); dot(a, y - 6, 12, '#fff8e7'); letrero(v.n, a, y - 58); }
+  if (!q) for (const v of rivales(dt)) { const y = PY() - (v.vis - g.dist); if (y < -80 || y > H + 80) continue; const a = laneX(v.l) + off(y) + (v.l === g.lane && Math.abs(y - PY()) < 90 ? 27 : 0); box(a - 9, y - 40, 18, 80, 9, v.m.c); box(a - 16, y + 6, 32, 30, 5, '#0fa3a3'); dot(a, y - 6, 12, v.k.c); letrero(v.n, a, y - 58); }
   rider(); cuenta();
   const tarde = Math.min(.26, g.dist / 160000); x.fillStyle = `rgba(255,90,60,${tarde})`; x.fillRect(-20, -20, W + 40, H + 40);
   clima();
@@ -887,6 +920,7 @@ function armar3d() {
 
   const mancha = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const k = c.getContext('2d'), q = k.createRadialGradient(32, 32, 6, 32, 32, 32); q.addColorStop(0, '#1d132999'); q.addColorStop(1, '#1d132900'); k.fillStyle = q; k.fillRect(0, 0, 64, 64); return new N.MeshBasicMaterial({ map: new N.CanvasTexture(c), transparent: true, depthWrite: false }); })();
   def('mancha', new N.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mancha, 60, false);
+  const lienzoBrillo = () => { const c = document.createElement('canvas'); c.width = c.height = 64; const k = c.getContext('2d'), q = k.createRadialGradient(32, 32, 4, 32, 32, 32); q.addColorStop(0, '#fffffff0'); q.addColorStop(.5, '#ffffff90'); q.addColorStop(1, '#ffffff00'); k.fillStyle = q; k.fillRect(0, 0, 64, 64); return new N.CanvasTexture(c); };
   /* --- moto y domiciliario --- */
   const yo = new N.Group(), inclinar = new N.Group(), pinta = new N.MeshLambertMaterial({ color: '#ff4d5e' }), AM = '#ffd23f', JE = '#27457a', PI = '#a8623f'; yo.add(inclinar); sc.add(yo);
   const malla = (geo, m = mat) => { const q = new N.Mesh(geo, m); q.castShadow = true; inclinar.add(q); return q; };
@@ -894,12 +928,36 @@ function armar3d() {
   { const p = [caja(13, 15, 22, 0, 16, 0, '#6c6480'), cil(7, 7, 15, 0, 24, -4, '#8d859c', 0, 0, Math.PI / 2), caja(14, 5, 30, 0, 41, 14, '#2b1640'), tubo([9, 17, 4], [10, 24, 42], 3, '#cfc8d8', 4), tubo([-6, 14, 30], [-6, 22, 2], 2.4, '#8d859c'), tubo([6, 14, 30], [6, 22, 2], 2.4, '#8d859c'), tubo([-6, 14, -34], [-6, 52, -20], 2.2, '#cfc8d8'), tubo([6, 14, -34], [6, 52, -20], 2.2, '#cfc8d8'), tubo([-19, 55, -15], [19, 55, -15], 1.8, '#2b1640'), tubo([-21, 55, -14], [-12, 55, -15.500], 2.8, '#2b1640'), tubo([21, 55, -14], [12, 55, -15.500], 2.8, '#2b1640'), tubo([-14, 55, -16], [-19, 66, -17], 1, '#2b1640'), tubo([14, 55, -16], [19, 66, -17], 1, '#2b1640'), caja(10, 7, 2, -20, 64, -17, '#2b1640'), caja(10, 7, 2, 20, 64, -17, '#2b1640'), caja(8.4, 5.4, 1, -20, 64.8, -15.8, '#b9dcf2'), caja(8.4, 5.4, 1, 20, 64.8, -15.8, '#b9dcf2'), cil(6, 6, 3, 0, 59, -18, '#1d1329', .5), cil(4.8, 4.8, 3.4, 0, 59.2, -17.8, '#fff8e7', .5), caja(13, 8, 1.5, 0, 25, 44, '#ffd23f'), caja(8, 3, 1.6, 0, 27.5, 44.2, '#2b1640')];
     for (const s of [-1, 1]) p.push(tubo([s * 11, 66, 6], [s * 21, 57, -4], 4.6, AM, 4), tubo([s * 21, 57, -4], [s * 17, 56, -14], 4, AM, 3.2), bola(4, s * 17, 56.500, -15, PI, 1)); malla(une(p)); }
   const faro = malla(une([cil(5.5, 5.5, 3, 0, 50, -30, '#fff6c9', Math.PI / 2), caja(12, 3.5, 2, 0, 38, 43.5, '#ff2d44')]), luz); faro.castShadow = false;
-  const cuerpo = malla(une([tubo([0, 42, 14], [0, 68, 4], 10, AM, 12), bola(11.500, 0, 68, 4, AM), caja(24.5, 3, 20, 0, 56, 8, CR, -.35), cil(4, 4, 6, 0, 76, 2, PI), bola(11.500, 0, 85, 0, CR), caja(17, 7, 5, 0, 81.500, -9, '#2b1640'), caja(5, 1.6, 20, 0, 95.4, 1, '#ff4d5e'),
+  const cuerpo = malla(une([tubo([0, 42, 14], [0, 68, 4], 10, AM, 12), bola(11.500, 0, 68, 4, AM), caja(24.5, 3, 20, 0, 56, 8, CR, -.35), cil(4, 4, 6, 0, 76, 2, PI), caja(17, 7, 5, 0, 81.500, -9, '#2b1640'), 
     ...[-1, 1].flatMap(s => [tubo([s * 6, 44, 12], [s * 12, 38, -8], 6, JE, 5), tubo([s * 12, 38, -8], [s * 10, 17, 5], 5, JE, 4), caja(7, 6, 15, s * 10, 11, 1, CR)]),
     caja(33, 30, 28, 0, 48, 33, '#0fa3a3'), caja(34.5, 6, 29.5, 0, 73, 33, '#4fd0c6'), caja(33.6, 3, 28.6, 0, 52, 33, '#0a7c80'), cil(9, 9, 1.4, 0, 63, 47.2, CR, Math.PI / 2, 0, 0, 20), caja(1.6, 11, 1, -3, 57.500, 48, '#0a7c80'), caja(5, 1.6, 1, -3, 63, 48, '#0a7c80'), caja(1.6, 11, 1, 3.5, 57.500, 48, '#0a7c80'), caja(1.6, 6, 1, -5.500, 62.500, 48, '#0a7c80'), caja(1.6, 6, 1, -.6, 62.500, 48, '#0a7c80')]));
+  const pCasco = pinta.clone(), pFranja = pinta.clone(), pAdorno = pinta.clone(), pRaya = pinta.clone(), gCasco = une([bola(11.500, 0, 85, 0, '#fff')]);
+  const encima = (geo, m) => { const q = malla(geo, m); cuerpo.add(q); return q; }; encima(gCasco, pCasco); const franja = encima(une([caja(5, 1.6, 20, 0, 95.4, 1, '#fff')]), pFranja);
+  const cono = (rr, h, a, b, z, rx = 0, rz = 0, c = '#fff') => P(new N.ConeGeometry(rr, h, 5), c, a, b, z, rx, 0, rz), lados = f => [-1, 1].flatMap(f), rueda = (n, f) => Array.from({ length: n }, (_, i) => f(Math.cos(i / n * 6.283), Math.sin(i / n * 6.283)));
+  const adornos = {
+    flor: [...rueda(5, (a, b) => bola(3, 9 + a * 3.6, 93 + b * 3.6, 6, '#fff', 1))], orejas: lados(l => [cono(4.6, 11, l * 7, 98, 1, 0, -l * .3)]), cuernos: lados(l => [cono(3.2, 8, l * 9, 95, -1, 0, -l * .9), cono(2.3, 9, l * 13, 100, -1, 0, -l * .1)]),
+    cresta: [-9, -4.5, 0, 4.5, 9].map(z => cono(3.4, 13, 0, 99 - Math.abs(z) * .45, z, z * .07)), corona: [cil(8.5, 8, 4, 0, 96.5, 0, '#fff'), ...rueda(6, (a, b) => cono(2.8, 7, a * 7, 101, b * 7))]
+  };
+  for (const k in adornos) adornos[k] = encima(une(adornos[k]), pAdorno);
+  // piezas de las motos del garaje
+  malla(une([caja(4, 1.4, 26, 0, 47.6, -9, '#fff', -.12), caja(5, 1.4, 14, 0, 31, -36, '#fff', .2)]), pRaya);
+  const piezas = {
+    escape: [malla(une(lados(l => [tubo([l * 12, 17, -2], [l * 15, 27, 46], 3, '#cfc8d8', 4.6), tubo([l * 15, 27, 46], [l * 15.2, 27.6, 48], 3.4, '#1d1329', 3.4)])))],
+    maletas: [malla(une(lados(l => [caja(9, 20, 25, l * 22, 24, 28, '#3b3152'), caja(9.6, 4, 25.6, l * 22, 42, 28, '#5a4d78')])))],
+    cupula: [malla(une([caja(17, 15, 1.4, 0, 58, -25, '#b9dcf2', .55), caja(19, 2, 2, 0, 58, -27, '#2b1640', .55)]))],
+    aleron: [malla(une([caja(40, 2.6, 11, 0, 46, 54, '#fff', .16), ...lados(l => [caja(2.4, 9, 12, l * 20, 43, 54, '#fff', .16), caja(2.4, 10, 3, l * 9, 38, 50, '#fff', .3)])]), pRaya)],
+    neon: [new N.Mesh(new N.PlaneGeometry(78, 132).rotateX(-Math.PI / 2), new N.MeshBasicMaterial({ map: lienzoBrillo(), transparent: true, depthWrite: false }))]
+  };
+  piezas.neon[0].position.y = 1.6; yo.add(piezas.neon[0]);
+  let puesto = '';
+  function vestir() {                            // solo cuando cambia la moto o el casco
+    if (puesto === moto.id + gorro.id) return; puesto = moto.id + gorro.id;
+    pinta.color.copy(col(moto.c)); pRaya.color.copy(col(moto.c2)); pCasco.color.copy(col(gorro.c)); pFranja.color.copy(col(gorro.b)); pAdorno.color.copy(col(gorro.a || '#fff')); piezas.neon[0].material.color.copy(col(moto.c2)); franja.visible = !gorro.x || gorro.x === 'orejas' || gorro.x === 'cuernos' || gorro.x === 'flor';
+    for (const k in piezas) for (const q of piezas[k]) q.visible = moto.x.includes(k); for (const k in adornos) adornos[k].visible = gorro.x === k;
+  }
   const rg = une([P(new N.TorusGeometry(11, 4, 8, 20), '#1d1329', 0, 0, 0, 0, Math.PI / 2), cil(3, 3, 9, 0, 0, 0, '#cfc8d8', 0, 0, Math.PI / 2), caja(2.4, 21, 2.4, 0, -10.500, 0, '#cfc8d8'), caja(2.4, 2.4, 21, 0, -1.2, 0, '#cfc8d8')]), rA = malla(rg), rB = malla(rg); rA.position.set(0, 15, -34); rB.position.set(0, 15, 30);
   const junta = (...ms) => { const gs = ms.map(m => { const q = m.geometry.clone(); m.updateMatrix(); q.applyMatrix4(m.matrix); return q; }), q = new N.BufferGeometry(); for (const k of ['position', 'normal', 'color']) { const a = new Float32Array(gs.reduce((t, e) => t + e.attributes[k].array.length, 0)); let o = 0; for (const e of gs) { a.set(e.attributes[k].array, o); o += e.attributes[k].array.length; } q.setAttribute(k, new N.BufferAttribute(a, 3)); } return q; };
-  { const [car, det] = inclinar.children; def('rivalm', junta(car), mat, 12); def('rivald', junta(det, cuerpo, rA, rB), mat, 12); }
+  { const [car, det] = inclinar.children; def('rivalm', junta(car), mat, 12); def('rivald', junta(det, cuerpo, rA, rB), mat, 12); def('rivalc', gCasco, mat, 12); }
   const etiquetas = [], pv = new N.Vector3();
   const escudo = new N.Mesh(new N.IcosahedronGeometry(62, 2), new N.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: .25, depthWrite: false })); escudo.position.y = 46; yo.add(escudo);
   const farola = new N.SpotLight('#ffe9b0', 0, 900, .5, .7, 1); farola.position.set(0, 56, -34); farola.target.position.set(0, 0, -330); yo.add(farola, farola.target);
@@ -1021,11 +1079,11 @@ function armar3d() {
     let X = g.px - W / 2 + off(py), Z = 0, r = 0; const Xl = g.px - W / 2;
     if (q) { const e = calm ? q.t < .5 ? 0 : 1 : q.t * q.t * (3 - 2 * q.t), f = e * Math.PI / 2, rr = HALF - 1.5 * LW, lado = Xl - laneX(g.lane) + W / 2; r = -q.d * f; X = q.d * (HALF - rr * Math.cos(f)) + lado * Math.cos(r); Z = Z0 + HALF - rr * Math.sin(f) - lado * Math.sin(r); }
     const via0 = -inclina(py), ti = g.tilt || 0; yo.position.set(X, 0, Z); yo.rotation.y = r + via0 - (q ? 0 : ti * .16); inclinar.rotation.z = -ti * (q ? .55 : .34); inclinar.position.y = g.inv > 1.2 ? Math.abs(Math.sin(clock * 22)) * 7 : 0;
-    inclinar.visible = !(g.inv > 0 && Math.sin(clock * 40) > .3); rA.rotation.x = rB.rotation.x = -scroll / 15; pinta.color.copy(col(moto.c)); escudo.visible = g.azucar > 0 && (g.azucar > 1.2 || Math.sin(clock * 25) > 0) && cam.id !== 'casco'; escudo.scale.setScalar(1 + Math.sin(clock * 8) * .04);
+    inclinar.visible = !(g.inv > 0 && Math.sin(clock * 40) > .3); rA.rotation.x = rB.rotation.x = -scroll / 15; vestir(); escudo.visible = g.azucar > 0 && (g.azucar > 1.2 || Math.sin(clock * 25) > 0) && cam.id !== 'casco'; escudo.scale.setScalar(1 + Math.sin(clock * 8) * .04);
     const casco = cam.id === 'casco'; cuerpo.visible = !casco || act.d > 60;
     etiquetas.length = 0;
     if (!NIVELES[nivel].sombra) { put('mancha', X, 1.3, Z, r, [62, 1, 120]); for (const i of g.items) if (LEN[i.k] && i.k !== 'hueco' && !i.fly) put('mancha', i.x - W / 2 + off(i.y), 1.3, i.y - py, -inclina(i.y), [i.k === 'cono' ? 90 : 84, 1, i.h * 1.3]); }
-    if (!q) for (const v of rivales(dt)) { const y = py - (v.vis - g.dist), z = y - py; if (z < -LEJOS || z > 300) continue; const a = laneX(v.l) - W / 2 + off(y) + (v.l === g.lane && Math.abs(z) < 90 ? 27 : 0), ry = -inclina(y); put('rivalm', a, 0, z, ry, 1, v.m.c); put('rivald', a, 0, z, ry); etiquetas.push([v.n, a, z]); }
+    if (!q) for (const v of rivales(dt)) { const y = py - (v.vis - g.dist), z = y - py; if (z < -LEJOS || z > 300) continue; const a = laneX(v.l) - W / 2 + off(y) + (v.l === g.lane && Math.abs(z) < 90 ? 27 : 0), ry = -inclina(y); put('rivalm', a, 0, z, ry, 1, v.m.c); put('rivald', a, 0, z, ry); put('rivalc', a, 0, z, ry, 1, v.k.c); etiquetas.push([v.n, a, z]); }
     for (const f of g.fx) if (!f.text) { const e = .6 - f.t; put('chispa', q ? X + f.x - g.px : f.x - W / 2 + off(f.y), Math.max(3, 18 + 170 * e - 330 * e * e), q ? Z + f.y - py : f.y - py, 0, f.r * (.4 + f.t), f.c); }
     /* cámara: llega un poco después que la moto, y por eso barre la esquina */
     const kk = 1 - Math.exp(-5 * real); for (const p of ['d', 'h', 'ade', 'alto', 'fov', 'ancho', 'sig']) act[p] += (cam[p] - act[p]) * kk; act.lado += ((cam.lado || 0) * (g.lane > 1 ? -1 : 1) - act.lado) * kk;
@@ -1121,7 +1179,7 @@ try { apodo = localStorage.getItem('domi-apodo') || ''; } catch {}
 const vistas = new Set(), num = (v, a, b) => Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : a;
 const publica = q => { if (sala) sala.presence(q).catch(() => {}); };
 const miPeer = () => sala?.peers().find(p => p.sameTab)?.peer;
-const dato = p => { const q = p.presence || {}; return { id: p.peer, yo: p.sameTab, n: (typeof q.n === 'string' && q.n.trim().slice(0, 14)) || 'Sin apodo', m: MOTOS.find(m => m.id === q.m) || MOTOS[0], s: q.s, r: q.r, d: num(q.d, 0, 1e7), l: Math.round(num(q.l, 0, 3)), v: Math.round(num(q.v, 0, 9)), t: num(q.t, 0, 1e5), p: num(q.p, 0, 1e9) }; };
+const dato = p => { const q = p.presence || {}; return { id: p.peer, yo: p.sameTab, n: (typeof q.n === 'string' && q.n.trim().slice(0, 14)) || 'Sin apodo', m: MOTOS.find(m => m.id === q.m) || MOTOS[0], k: CASCOS.find(m => m.id === q.k) || CASCOS[0], s: q.s, r: q.r, d: num(q.d, 0, 1e7), l: Math.round(num(q.l, 0, 3)), v: Math.round(num(q.v, 0, 9)), t: num(q.t, 0, 1e5), p: num(q.p, 0, 1e9) }; };
 const enSala = () => sala ? sala.peers().filter(p => p.kind === 'viewer').map(dato).filter(q => q.s) : [];
 const seg = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 function renglon(q, txt) { const li = document.createElement('li'), i = document.createElement('i'), a = document.createElement('span'), b = document.createElement('b'); i.style.background = q.m.c; a.textContent = q.n + (q.yo ? ' (tú)' : ''); b.textContent = txt; li.append(i, a, b); li.classList.toggle('yo', !!q.yo); return li; }
@@ -1132,15 +1190,15 @@ function verSala() {
   $('salaT').textContent = !sala ? salaEstado : ps.length < 2 ? window.DomiNube ? 'Estás solo en la sala. Comparte el enlace para invitar.' : 'Estás solo en la sala. Pídele a otra persona que abra el juego y entre a Carreras.' : listos < 2 ? 'Cuando haya al menos dos listos, cualquiera puede dar la largada.' : lista ? `Ya hay ${listos} listos. ¡Dale a Correr!` : 'Ya hay gente lista. Marca que tú también.';
   $('listo').disabled = !sala; $('listo').textContent = lista ? 'Ya no' : 'Estoy listo'; $('listo').setAttribute('aria-pressed', lista); $('largada').disabled = !(lista && listos > 1);
 }
-function abrirSala() { $('nombre').value = apodo; $('carreras').hidden = false; $('carreras').scrollTop = 0; publica({ s: 'sala', n: apodo, m: moto.id, r: null, go: null }); verSala(); }
+function abrirSala() { $('nombre').value = apodo; $('carreras').hidden = false; $('carreras').scrollTop = 0; publica({ s: 'sala', n: apodo, m: moto.id, k: gorro.id, r: null, go: null }); verSala(); }
 function cerrarSala() { $('carreras').hidden = true; publica({ s: null, go: null }); }
 $('car1').onclick = $('car2').onclick = abrirSala; $('volver3').onclick = cerrarSala;
 $('nombre').oninput = e => { apodo = e.target.value.trim().slice(0, 14); save('domi-apodo', apodo); publica({ n: apodo }); };
-$('listo').onclick = () => { const l = enSala().find(q => q.yo)?.s === 'lista'; publica({ s: l ? 'sala' : 'lista', n: apodo, m: moto.id }); verSala(); };
+$('listo').onclick = () => { const l = enSala().find(q => q.yo)?.s === 'lista'; publica({ s: l ? 'sala' : 'lista', n: apodo, m: moto.id, k: gorro.id }); verSala(); };
 $('largada').onclick = () => { const ps = enSala().filter(q => q.s === 'lista').map(q => q.id).slice(0, 12); if (ps.length < 2) return; const o = { id: Date.now().toString(36) + (R() * 1e6 | 0).toString(36), ps }; publica({ go: o }); largar(o); };
 function largar(o) {
   vistas.add(o.id); carrera = { id: o.id, ps: o.ps, yo: miPeer(), info: {}, ini: performance.now(), env: 0 }; ultima = null;
-  $('carreras').hidden = true; publica({ s: 'corre', r: o.id, d: 0, t: 0, l: 1, v: AJUSTES.vidas, p: 0, n: apodo, m: moto.id }); go(true);
+  $('carreras').hidden = true; publica({ s: 'corre', r: o.id, d: 0, t: 0, l: 1, v: AJUSTES.vidas, p: 0, n: apodo, m: moto.id, k: gorro.id }); go(true);
 }
 function llegaGente() {
   for (const p of sala.peers()) {
@@ -1157,7 +1215,7 @@ function llegaGente() {
 const sigue = q => q.s === 'corre' && !q.sale && performance.now() - q.visto < 8000;
 function* rivales(dt) { if (carrera) for (const id in carrera.info) { const q = carrera.info[id]; if (!sigue(q)) continue; const meta = q.d + (g.espera > 0 ? 0 : g.sp * Math.min(.4, (performance.now() - q.visto) / 1000)); q.vis += (meta - q.vis) * Math.min(1, dt * 7); yield q; } }
 function puestos(c) {                          // primero los que siguen corriendo; luego quien más duró, y si empatan, quien más ganó
-  const yo = { id: c.yo, yo: true, n: apodo || 'Sin apodo', m: moto, ...(c.mio || { s: 'corre', d: g.dist, t: g.dur, p: g.plata }), visto: 1e15 };
+  const yo = { id: c.yo, yo: true, n: apodo || 'Sin apodo', m: moto, k: gorro, ...(c.mio || { s: 'corre', d: g.dist, t: g.dur, p: g.plata }), visto: 1e15 };
   return [yo, ...Object.values(c.info)].map(q => ({ ...q, vivo: q.yo ? !c.mio : sigue(q) })).sort((a, b) => b.vivo - a.vivo || (a.vivo ? b.d - a.d : b.t - a.t || b.p - a.p));
 }
 function pasoCarrera(dt) {
@@ -1186,19 +1244,26 @@ setInterval(verPodio, 500);
 })();
 
 /* Garaje */
-const mini = m => `<svg viewBox="-28 -48 56 100" aria-hidden="true"><rect x="-5" y="-46" width="10" height="24" rx="5" fill="#1d1329"/><rect x="-5" y="26" width="10" height="24" rx="5" fill="#1d1329"/><path d="M-22-20H22" stroke="#8d859c" stroke-width="6" stroke-linecap="round"/><rect x="-12" y="-37" width="24" height="70" rx="11" fill="${m.c}"/><rect x="-12" y="-37" width="9" height="70" rx="5" fill="${m.c2}"/><rect x="-8" y="0" width="16" height="28" rx="7" fill="#2b1640"/><circle cy="-34" r="6" fill="#fff6c9"/></svg>`;
+const mini = m => `<svg viewBox="-28 -48 56 100" aria-hidden="true">${m.x.includes('neon') ? `<ellipse rx="27" ry="47" fill="${m.c2}" opacity=".55"/>` : ''}<rect x="-5" y="-46" width="10" height="24" rx="5" fill="#1d1329"/><rect x="-5" y="26" width="10" height="24" rx="5" fill="#1d1329"/>${m.x.includes('escape') ? '<path d="M-13 6V46M13 6V46" stroke="#a39bb3" stroke-width="6" stroke-linecap="round"/>' : ''}${m.x.includes('maletas') ? '<rect x="-24" y="4" width="11" height="26" rx="4" fill="#3b3152"/><rect x="13" y="4" width="11" height="26" rx="4" fill="#3b3152"/>' : ''}<path d="M-22-20H22" stroke="#8d859c" stroke-width="6" stroke-linecap="round"/><rect x="-12" y="-37" width="24" height="70" rx="11" fill="${m.c}"/><rect x="-12" y="-37" width="9" height="70" rx="5" fill="${m.c2}"/><rect x="-8" y="0" width="16" height="28" rx="7" fill="#2b1640"/><circle cy="-34" r="6" fill="#fff6c9"/>${m.x.includes('cupula') ? '<path d="M-13-24q13-12 26 0l-3 7h-20z" fill="#b9dcf2"/>' : ''}${m.x.includes('aleron') ? `<rect x="-22" y="33" width="44" height="8" rx="4" fill="${m.c2}" stroke="#2b1640" stroke-width="2"/>` : ''}</svg>`;
+const miniC = m => `<svg viewBox="140 -20 126 116" aria-hidden="true">${m.x ? ADORNOS[m.x](m.a) : ''}<path d="M172 62q0-42 42-42 40 0 42 40l-4 24q-20 12-52 8-28-4-28-30z" fill="${m.c}"/><path d="M172 62q0-42 42-42-24 16-22 40 2 22 12 32-32-4-32-30z" fill="${m.c2}"/><path d="M222 44h33q3 14 0 28h-29q-10-14-4-28z" fill="#2b1640"/><path d="M230 49h18l-6 9h-14z" fill="#7d6fa0"/><path d="M184 30q28-14 56 0" stroke="${m.b}" stroke-width="7" fill="none"/></svg>`;
+// Las dos vitrinas funcionan igual: comprar deja puesto lo comprado
+const VITRINAS = {
+  motos: { todo: MOTOS, dibujo: mini, mio: () => mias, puesto: () => moto, poner: m => { moto = m; save('domi-moto', m.id); }, guardar: () => save('domi-motos', mias.join()) },
+  cascos: { todo: CASCOS, dibujo: miniC, mio: () => misCascos, puesto: () => gorro, poner: m => { gorro = m; save('domi-casco', m.id); }, guardar: () => save('domi-cascos', misCascos.join()) }
+};
 function garaje() {
   $('ahorro').textContent = 'Tienes ' + plata(ahorro);
-  $('motos').innerHTML = MOTOS.map(m => {
-    const mia = mias.includes(m.id), on = moto === m, falta = !mia && ahorro < m.p;
-    return `<div class="moto${on ? ' on' : ''}">${mini(m)}<div><h3>${m.n}</h3><p>${m.d}</p></div><button id="m-${m.id}" data-m="${m.id}"${on || falta ? ' disabled' : ''}>${on ? 'En uso' : mia ? 'Usar' : plata(m.p)}</button></div>`;
+  for (const [id, v] of Object.entries(VITRINAS)) $(id).innerHTML = v.todo.map(m => {
+    const mia = v.mio().includes(m.id), on = v.puesto() === m, falta = !mia && ahorro < m.p;
+    return `<div class="moto${on ? ' on' : ''}">${v.dibujo(m)}<div><h3>${m.n}</h3>${m.d ? `<p>${m.d}</p>` : ''}</div><button id="${id[0]}-${m.id}" data-m="${m.id}" aria-label="${m.n}: ${on ? 'puesto' : mia ? 'usar' : 'comprar por ' + plata(m.p)}"${on || falta ? ' disabled' : ''}>${on ? 'En uso' : mia ? 'Usar' : plata(m.p)}</button></div>`;
   }).join('');
-  document.documentElement.style.setProperty('--moto', moto.c); document.documentElement.style.setProperty('--moto2', moto.c2);
+  for (const [k, c] of [['--moto', moto.c], ['--moto2', moto.c2], ['--casco', gorro.c], ['--casco2', gorro.c2], ['--franja', gorro.b]]) document.documentElement.style.setProperty(k, c);
+  $('adorno').innerHTML = gorro.x ? ADORNOS[gorro.x](gorro.a) : '';
 }
-$('motos').onclick = e => {
-  const m = MOTOS.find(q => q.id === e.target.dataset?.m); if (!m) return;
-  if (!mias.includes(m.id)) { if (ahorro < m.p) return; ahorro -= m.p; mias.push(m.id); save('domi-ahorro', ahorro); save('domi-motos', mias.join()); audio(); play('ok'); }
-  moto = m; save('domi-moto', m.id); verLogros(); garaje(); meta();
+for (const [id, v] of Object.entries(VITRINAS)) $(id).onclick = e => {
+  const m = v.todo.find(q => q.id === e.target.dataset?.m); if (!m) return;
+  if (!v.mio().includes(m.id)) { if (ahorro < m.p) return; ahorro -= m.p; v.mio().push(m.id); save('domi-ahorro', ahorro); v.guardar(); audio(); play('ok'); }
+  v.poner(m); verLogros(); garaje(); meta();
 };
 function meta() {
   const m = MOTOS.find(q => !mias.includes(q.id));

@@ -14,9 +14,9 @@ En Domi a mil eres un domiciliario caleño: cambia de carril, esquiva huecos, bu
 • Cinco barrios: San Antonio, Granada, Siloé, El Peñón y Pance
 • Cinco cámaras: detrás, a ras de piso, casco, dron y clásica
 • Aguacero y noche a medida que avanzas
-• 15 misiones, 5 rangos y 12 logros
+• 15 misiones, 5 rangos y 13 logros
 • Premio diario y tres retos nuevos cada semana
-• Un garaje con motos que se compran con la plata del juego
+• Un garaje con 8 motos y 8 cascos que se compran con la plata del juego
 • Cholados que te vuelven imparable
 
 Se juega con un dedo y sin internet. Sin anuncios y sin compras.
