@@ -101,7 +101,7 @@ label{width:100%;text-align:left;display:grid;gap:4px}
 .foot p{background:#4a4458;border-radius:8px;padding:0 8px}
 .go{background:var(--sun);font-size:28px;padding:12px 40px 14px;border-radius:18px;box-shadow:0 6px 0 var(--ink);min-height:56px}
 .go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
-#over,#pause{background:#2b1640d9;justify-content:safe center;overflow-y:auto}
+#over,#pause,#oferta{background:#2b1640d9;justify-content:safe center;overflow-y:auto}
 .card{background:var(--paper);border-radius:24px;padding:26px 24px 30px;width:min(100%,380px);display:grid;gap:14px;justify-items:center;box-shadow:0 8px 0 #170a24}
 .card h2{font-size:32px;line-height:1.05}
 #total{font-size:56px;line-height:1;color:#0b7f7f}
@@ -205,10 +205,16 @@ dt{font-size:14px}dd{margin:0;font-size:24px;line-height:1.2}
   <ol class="gente" id="podio" hidden></ol><p id="podioT" hidden></p>
   <div id="stars" role="img"></div><p id="sig"></p>
   <dl><div><dt>entregas</dt><dd class="num" id="sEnt"></dd></div><div><dt>mejor racha</dt><dd class="num" id="sRac"></dd></div><div><dt>récord</dt><dd class="num" id="sBest"></dd></div></dl>
+  <button class="alt hay" id="doble" hidden></button>
   <div class="mis" id="misO"></div>
   <p id="meta"></p>
   <button class="go" id="again">Otra vuelta</button>
   <div class="btns"><button class="alt hay" id="dia2" hidden>Premio diario</button><button class="alt" id="mod2">Modos</button><button class="alt" id="car2">Con amigos</button><button class="alt" id="mis2">Misiones</button><button class="alt" id="gar2">Garaje</button><button class="alt" id="reto">Copiar reto</button></div>
+</div></section>
+
+<section class="screen" id="oferta" hidden><div class="card">
+  <h2>¡Te quedaste sin moto!</h2><p>Mira un anuncio y sigue donde ibas, con una vida.</p>
+  <button class="go" id="revivir">Ver y seguir</button><button class="alt" id="noRevivir">Terminar</button>
 </div></section>
 
 <div id="guia" role="status" hidden></div>
@@ -678,7 +684,7 @@ function update(dt) {
       else if (g.inv <= 0) {
         if (!g.meta) g.vidas--; g.racha = 0; g.limpia = 0; g.inv = 1.7; g.sp *= .45; g.shake = .35; play('hit'); try { navigator.vibrate?.(70); } catch {}
         say(pick(i.k === 'hueco' ? FRASES.hueco : FRASES.carro), g.px, py - 80, '#fff', 1); puff(g.px, py - 20, '#cfc8d8', 14);
-        if (g.vidas <= 0) return end('Te quedaste sin moto');
+        if (g.vidas <= 0) { if (window.DomiAnuncios?.listo && !g.revivio && !carrera && g.dur > 8) return ofrecer(); return end('Te quedaste sin moto'); }
       }
     }
   }
@@ -1281,6 +1287,22 @@ function tareas() {
   $('tareas').hidden = false; $('tareas').scrollTop = 0;
 }
 $('mis1').onclick = $('mis2').onclick = tareas; $('volver2').onclick = () => { $('tareas').hidden = true; };
+/* Anuncios con premio. DomiAnuncios solo existe en la app y solo está listo si hay internet */
+async function verAnuncio() { try { await ac?.suspend(); } catch {} let ok = false; try { ok = await DomiAnuncios.ver(); } catch {} audio(); return ok; }
+function ofrecer() { mode = 'oferta'; g.revivio = true; $('guia').hidden = true; $('oferta').hidden = false; }
+function rendirse() { if (mode !== 'oferta') return; $('oferta').hidden = true; mode = 'play'; end('Te quedaste sin moto'); }
+$('noRevivir').onclick = rendirse;
+$('revivir').onclick = async e => {
+  const b = e.currentTarget; if (b.disabled) return; b.disabled = $('noRevivir').disabled = true; const ok = await verAnuncio(); b.disabled = $('noRevivir').disabled = false;
+  if (mode !== 'oferta') return; if (!ok) return rendirse();
+  $('oferta').hidden = true; g.vidas = 1; g.inv = 3; mode = 'play'; pause(true);      // queda en pausa para retomar con calma
+};
+function verDoble() { const hay = !!window.DomiAnuncios?.listo && !g.doblo && g.plata >= 5000; $('doble').hidden = !hay; $('doble').disabled = false; if (hay) $('doble').textContent = `Ver anuncio y ganar ${plata(g.plata)} más`; }
+$('doble').onclick = async () => {
+  const q = g; if (q.doblo || $('doble').disabled) return; $('doble').disabled = true; const ok = await verAnuncio();
+  if (!ok) { if (g === q) $('doble').hidden = true; return; }
+  q.doblo = true; ahorro += q.plata; save('domi-ahorro', ahorro); play('power'); meta(); if (g === q) { $('doble').textContent = `¡Ganaste ${plata(q.plata)} más!`; }
+};
 /* Premio diario */
 function verDiario() {
   const hay = hayPremio(), va = hay ? premios.r % 7 : (premios.r - 1) % 7 + 1;       // va: cuántos lleva de esta tanda de siete
@@ -1450,7 +1472,7 @@ $('graficos').onclick = e => { const q = e.target.dataset?.g; if (q) { ponGrafic
 $('tres').addEventListener('load', () => { crear3d(); verCamara(); }); crear3d(); size(); verCamara();
 function go(vs) { if (vs !== true) { if (sala && $('carreras').hidden) publica({ s: null, go: null }); carrera = null; } $('tabla').hidden = true; audio(); avisos.length = 0; avisoT = 0; $('aviso').hidden = true; const rs = (g = null, retos()); if (vs === true) modo = { tipo: 'turno' }; T3?.alEmpezar(); g = fresh(); g.retos = rs; if (g.meta) ponBots(); llenar(); visitar(); crear3d(); rel = calm ? 0 : 2.3; rumboAnt = 0; norte = 0; verCamara(); if (en3d() && !vioCam) { vioCam = true; save('domi-vio-camara', '1'); avisos.push('Con el botón de la cámara cambias la vista'); } last.v = -1; if (g.enc) avisos.push(`${g.enc.n}: ${g.enc.t}`); else if (!g.pista.cruces) avisos.push(g.pista.n); mode = 'play'; $('start').hidden = $('over').hidden = $('pause').hidden = true; $('hud').hidden = false; $('pbtn').hidden = !!carrera; document.activeElement?.blur(); }
 function end(why) {
-  if (mode !== 'play') return; mode = 'over'; play('end'); $('guia').hidden = true;
+  if (mode !== 'play') return; mode = 'over'; play('end'); verDoble(); $('guia').hidden = true;
   if (carrera) { publica({ s: 'fin', go: null, t: Math.round(g.dur * 10) / 10, p: g.plata, d: Math.round(g.dist), v: 0 }); ultima = carrera; ultima.mio = { s: 'fin', d: g.dist, t: Math.round(g.dur * 10) / 10, p: g.plata }; carrera = null; $('tabla').hidden = true; }
   else ultima = null;
   for (const i of ['podio', 'podioT']) $(i).hidden = !ultima; for (const i of ['stars', 'sig']) $(i).hidden = !!ultima || modo.tipo !== 'turno'; verPodio();

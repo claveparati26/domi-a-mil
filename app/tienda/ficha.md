@@ -22,15 +22,15 @@ En Domi a mil eres un domiciliario caleño: cambia de carril, esquiva huecos, bu
 • Un garaje con 8 motos y 8 cascos que se compran con la plata del juego
 • Cholados que te vuelven imparable
 
-Se juega con un dedo y sin internet. Sin anuncios y sin compras.
+Se juega con un dedo y sin internet. Los anuncios son opcionales: tú decides si ver uno para ganar un premio.
 
 **Categoría:** Juegos, Arcade o Carreras
 **Política de privacidad:** la página `privacidad-app.html` de la web del juego
 
 ## Respuestas para los formularios de Play
-- Seguridad de los datos: la app no recopila ni comparte datos.
-- Anuncios: no. Compras: no. Acceso especial: no necesita cuenta.
-- Clasificación de contenido: sin violencia gráfica, apuestas, lenguaje fuerte ni contacto entre usuarios. Hay choques leves de caricatura.
+- Seguridad de los datos: el juego no pide datos, pero AdMob (Google) recoge identificador de publicidad, ubicación aproximada por IP, interacciones con anuncios y diagnósticos, para publicidad y prevención de fraude. Declararlo según la guía de AdMob para Seguridad de los datos.
+- Anuncios: sí. Compras: no. ID de publicidad: sí. Acceso especial: no necesita cuenta.
+- Clasificación de contenido: sin violencia gráfica, apuestas, lenguaje fuerte ni contacto entre usuarios. Público objetivo: 13 años en adelante. Hay choques leves de caricatura.
 
 ## Imágenes
 `icono-512.png`, `portada-1024x500.png` y las seis `captura-*.png`. Se rehacen con `npm run dibujos`.

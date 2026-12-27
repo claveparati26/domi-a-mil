@@ -15,5 +15,11 @@ cambia('</head>', `<script>window.DOMI_APP=true</script>
 </head>`);
 cambia('</body>', '<script src="app.js"></script>\n</body>');
 if (/https?:\/\/(cdn|fonts)\./.test(h)) throw new Error('Quedó algo que se carga de internet');
-await build({ entryPoints: ['fuente/app.js'], bundle: true, minify: true, format: 'iife', target: 'es2020', outfile: 'www/app.js', logLevel: 'warning' });
+// Códigos de anuncios: los de prueba de Google mientras anuncios.json esté vacío
+const an = JSON.parse(lee('anuncios.json', 'utf8')), prueba = !(an.app && an.premiado);
+if (!prueba && !(/^ca-app-pub-\d+~\d+$/.test(an.app) && /^ca-app-pub-\d+\/\d+$/.test(an.premiado))) throw new Error('Los códigos de anuncios.json no tienen la forma esperada');
+const appId = prueba ? 'ca-app-pub-3940256099942544~3347511713' : an.app, premiado = prueba ? 'ca-app-pub-3940256099942544/5224354917' : an.premiado;
+pon('android/app/src/main/res/values/anuncios.xml', `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="admob_app_id" translatable="false">${appId}</string>\n</resources>\n`);
+console.log(prueba ? 'Anuncios: de prueba, no pagan' : 'Anuncios: de tu cuenta');
+await build({ define: { __PREMIADO__: JSON.stringify(premiado), __PRUEBA__: String(prueba) }, entryPoints: ['fuente/app.js'], bundle: true, minify: true, format: 'iife', target: 'es2020', outfile: 'www/app.js', logLevel: 'warning' });
 pon('www/index.html', h); copyFileSync('node_modules/three/build/three.min.js', 'www/three.min.js'); console.log('Listo: www/');

@@ -21,4 +21,8 @@ console.log('jugando, al frente:', frente());
 assert.match(frente(), /co\.domiamil\.juego/, 'la app está al frente'); assert.equal(await js('domi.mode'), 'play');
 atras(); await hasta('domi.mode === "pause"', 15); await espera(500); foto('cel-3-pausa');
 atras(); await hasta('domi.mode === "play"', 15);
-assert.deepEqual(fallas, []); console.log('celular: bien'); process.exit(0);
+assert.equal(await js('DomiAnuncios.listo'), false, 'sin internet no ofrece anuncios'); assert.deepEqual(fallas, []); console.log('celular: bien');
+// Con internet: pide un anuncio de prueba de Google. Depende de su servidor, así que solo informa
+execSync('adb shell input keyevent 4'); execSync('adb shell cmd connectivity airplane-mode disable');
+try { await hasta('DomiAnuncios.listo', 75); console.log('anuncio de prueba: cargado'); js('window.R="esperando";DomiAnuncios.ver().then(r=>window.R=r)'); await espera(9000); foto('cel-4-anuncio'); console.log('al frente:', frente()); } catch (e) { console.log('anuncio de prueba: no cargó', await js('navigator.onLine'), e.message); }
+console.log('fallas con internet:', JSON.stringify(fallas)); process.exit(0);
