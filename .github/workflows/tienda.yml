@@ -1,4 +1,4 @@
-name: Versión para Google Play
+name: Versión para las tiendas
 on: workflow_dispatch
 permissions: { contents: read }
 defaults: { run: { working-directory: app } }
@@ -21,8 +21,9 @@ jobs:
         run: |
           test -n "$LLAVE_BASE64" && test -n "$LLAVE_CLAVE" || { echo "::error::Faltan los secretos LLAVE_BASE64 y LLAVE_CLAVE"; exit 1; }
           export LLAVE_ARCHIVO="$RUNNER_TEMP/subida.keystore"; echo "$LLAVE_BASE64" | base64 -d > "$LLAVE_ARCHIVO"
-          cd android && chmod +x gradlew && ./gradlew bundleRelease --no-daemon -q
+          cd android && chmod +x gradlew && ./gradlew bundleRelease assembleRelease --no-daemon -q
           jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep "jar verified"
+          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify app/build/outputs/apk/release/app-release.apk
           rm -f "$LLAVE_ARCHIVO"
       - uses: actions/upload-artifact@v4
-        with: { name: domi-a-mil-google-play, path: app/android/app/build/outputs/bundle/release/app-release.aab }
+        with: { name: domi-a-mil-tiendas, path: "app/android/app/build/outputs/**/app-release.*" }
