@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict'; import { execSync } from 'node:child_process';
+const espera = ms => new Promise(s => setTimeout(s, ms)), foto = n => execSync(`adb exec-out screencap -p > ${n}.png`, { shell: '/bin/bash' });
+const pag = (await (await fetch('http://localhost:9222/json')).json()).find(p => p.type === 'page'), ws = new WebSocket(pag.webSocketDebuggerUrl); await new Promise(s => ws.onopen = s);
+let id = 0; const pend = {}, fallas = []; ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) pend[m.id]?.(m.result); if (m.method === 'Runtime.exceptionThrown') fallas.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); };
+const manda = (method, params = {}) => new Promise(s => { pend[++id] = s; ws.send(JSON.stringify({ id, method, params })); }), js = async x => (await manda('Runtime.evaluate', { expression: x, returnByValue: true })).result.value;
+const hasta = async (x, seg) => { for (let i = 0; i < seg * 2; i++) { if (await js(x)) return; await espera(500); } throw new Error('No se cumplió: ' + x); };
+await manda('Runtime.enable'); await hasta('!!window.domi', 20); foto('cel-1-inicio');
+console.log('3D:', await js('!!domi.T3'), '| pantalla:', await js('innerWidth+"x"+innerHeight'), '| letras:', await js('document.fonts.check("20px \\"Lilita One\\"")'), '| webview:', (await js('navigator.userAgent')).match(/Chrome\/\d+/)[0]);
+assert(await js('!!domi.T3'), 'abre en 3D');
+assert.equal(await js('getComputedStyle(document.getElementById("car1")).display'), 'none');
+await js('document.getElementById("play").click()'); await hasta('domi.g && domi.g.dur > 1', 60); foto('cel-2-jugando');
+execSync('adb shell input keyevent 4'); await espera(1500); assert.equal(await js('domi.mode'), 'pause', 'atrás pausa'); foto('cel-3-pausa');
+execSync('adb shell input keyevent 4'); await hasta('domi.mode === "play"', 5);
+assert.deepEqual(fallas, []); console.log('celular: bien'); process.exit(0);

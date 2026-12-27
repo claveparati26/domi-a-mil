@@ -20,3 +20,10 @@
 
 ## Pendiente
 Los puntajes y premios los calcula cada aparato. Para que valgan en una tabla de récords hay que validarlos en un servidor (etapa 2).
+
+## App de Android (`app/`)
+- Lleva el mismo `index.html`, sin cuentas ni carreras, y funciona sin internet.
+- Cada cambio la compila en GitHub Actions, la prueba en un celular virtual y deja el instalador en Releases, versión `prueba`.
+- `app/tienda/`: textos e imágenes para Google Play.
+- `co.domiamil.juego` es el identificador de la app: no se puede cambiar después de publicarla en la tienda.
+- `prueba.keystore` es una llave de prueba y puede ser pública. La llave de la tienda **nunca** se sube aquí.

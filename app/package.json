@@ -1,0 +1,22 @@
+{
+  "name": "domi-a-mil-app",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/app": "^8.1.3",
+    "@capacitor/core": "^8.7.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "@fontsource/lilita-one": "^6.0.0",
+    "@fontsource/nunito": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.147.0"
+  },
+  "scripts": {
+    "construir": "node construir.mjs && cap sync android",
+    "dibujos": "node dibujos.cjs"
+  }
+}

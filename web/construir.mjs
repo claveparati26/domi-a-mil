@@ -14,5 +14,5 @@ cambia('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js', 'three.m
 cambia('</head>', `<script>window.DOMI_CONFIG=${JSON.stringify(conf).replace(/</g, '\\u003c')}</script>\n<script src="nube.js"></script>\n</head>`);
 pon('publico/index.html', h); copyFileSync('node_modules/three/build/three.min.js', 'publico/three.min.js');
 const esc = s => String(s || '(por definir)').replace(/[&<>"]/g, q => `&#${q.charCodeAt(0)};`);
-pon('publico/privacidad.html', lee('fuente/privacidad.html', 'utf8').replace('{{responsable}}', () => esc(c.responsable)).replace('{{correo}}', () => esc(c.correo)));
+for (const f of ['privacidad.html', 'privacidad-app.html']) pon('publico/' + f, lee('fuente/' + f, 'utf8').replace('{{responsable}}', () => esc(c.responsable)).replace('{{correo}}', () => esc(c.correo)));
 console.log('Listo: publico/' + (prueba ? ' (modo prueba)' : ''));

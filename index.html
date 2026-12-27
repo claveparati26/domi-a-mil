@@ -266,7 +266,7 @@ const LOGROS = [
   { id: 'l12', n: 'Coleccionista', d: 'Compra todas las motos', k: 'motos', v: MOTOS.length },
   { id: 'l13', n: 'Campeón', d: 'Gana 3 carreras', k: 'victorias', v: 3 },
   { id: 'l14', n: 'Rey de la loma', d: 'Gana 20 carreras', k: 'victorias', v: 20 }
-];
+].filter(l => !(window.DOMI_APP && l.k === 'victorias'));   // la app de tienda todavía no trae carreras
 // Barrios: s color del suelo · w fachadas · casas y arb: qué tan seguido salen (0 a 1) · t: tipos de casa (a colonial, b balcón, c tres pisos, d tienda, e edificio)
 const BARRIOS = [
   { n: 'San Antonio', s: '#8fce7c', w: ['#ff8a70', '#ffd23f', '#4fc3bd', '#f7f3ea', '#e86a92', '#7fb8e6'], casas: 1, arb: .65, t: 'aabd' },

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Domi a mil</string>
+    <string name="title_activity_main">Domi a mil</string>
+    <string name="package_name">co.domiamil.juego</string>
+    <string name="custom_url_scheme">co.domiamil.juego</string>
+</resources>

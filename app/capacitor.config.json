@@ -1,0 +1,8 @@
+{
+  "appId": "co.domiamil.juego",
+  "appName": "Domi a mil",
+  "webDir": "www",
+  "backgroundColor": "#2b1640",
+  "zoomEnabled": false,
+  "loggingBehavior": "debug"
+}
