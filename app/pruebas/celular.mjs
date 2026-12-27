@@ -8,11 +8,16 @@ await manda('Runtime.enable'); await hasta('!!window.domi', 20); foto('cel-1-ini
 console.log('3D:', await js('!!domi.T3'), '| pantalla:', await js('innerWidth+"x"+innerHeight'), '| letras:', await js('document.fonts.check("20px \\"Lilita One\\"")'), '| webview:', (await js('navigator.userAgent')).match(/Chrome\/\d+/)[0]);
 assert(await js('!!domi.T3'), 'abre en 3D');
 assert.equal(await js('getComputedStyle(document.getElementById("car1")).display'), 'none');
-await js('document.getElementById("play").click()'); await hasta('domi.g && domi.g.dur > 1', 60); foto('cel-2-jugando');
-// La primera vez Android tapa la app con su cartel de pantalla completa: se cierra como lo haría una persona
+// La primera vez Android tapa la app con su cartel de pantalla completa: se cierra tocando su botón, como lo haría una persona
 const frente = () => execSync('adb shell dumpsys window | grep mCurrentFocus').toString().trim(), atras = () => execSync('adb shell input keyevent 4');
-console.log('al frente:', frente());
-if (/ImmersiveModeConfirmation/.test(frente())) { atras(); await espera(2000); console.log('cartel cerrado, al frente:', frente()); }
+for (let i = 0; i < 6 && /ImmersiveModeConfirmation/.test(frente()); i++) {
+  let x = ''; try { x = execSync('adb exec-out uiautomator dump /dev/tty').toString(); } catch {}
+  const m = x.match(/resource-id="(?:android|com\.android\.systemui):id\/ok"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+  console.log('cartel de Android:', m ? 'toco ' + m[0].slice(-24) : 'sin botón ' + x.slice(0, 600)); if (m) execSync(`adb shell input tap ${(+m[1] + +m[3]) / 2 | 0} ${(+m[2] + +m[4]) / 2 | 0}`); await espera(2000);
+}
+console.log('margen de arriba:', await js('getComputedStyle(document.documentElement).getPropertyValue("--safe-area-inset-top")+" / hud "+getComputedStyle(document.getElementById("hud")).paddingTop')); foto('cel-1-inicio');
+await js('document.getElementById("play").click()'); await hasta('domi.g && domi.g.dur > 1', 60); foto('cel-2-jugando');
+console.log('jugando, al frente:', frente());
 assert.match(frente(), /co\.domiamil\.juego/, 'la app está al frente'); assert.equal(await js('domi.mode'), 'play');
 atras(); await hasta('domi.mode === "pause"', 15); await espera(500); foto('cel-3-pausa');
 atras(); await hasta('domi.mode === "play"', 15);
