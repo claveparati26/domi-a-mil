@@ -38,4 +38,4 @@ Se juega con un dedo y sin internet. Los anuncios son opcionales: tú decides si
 ## Datos fijos
 - Identificador: `co.domiamil.juego` (definitivo).
 - Creador: creadorparati.
-- Correo de contacto: pendiente.
+- Correo de contacto: creadoparati26@gmail.com
