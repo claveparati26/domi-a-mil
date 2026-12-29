@@ -11,6 +11,9 @@ await build({ entryPoints: ['fuente/nube.js'], bundle: true, minify: !prueba, fo
 let h = lee('../index.html', 'utf8');
 const cambia = (a, b) => { if (h.split(a).length !== 2) throw new Error('No encontré una sola vez: ' + a); h = h.replace(a, () => b); };
 cambia('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js', 'three.min.js');
+// Vista previa al compartir el enlace por WhatsApp
+const sitio = 'https://claveparati26.github.io/domi-a-mil/'; copyFileSync('../app/tienda/portada-1024x500.png', 'publico/portada.png');
+cambia('<title>Domi a mil</title>', `<title>Domi a mil</title>\n<meta name="description" content="Entrega pedidos en moto por Cali. Juego gratis.">\n<meta property="og:title" content="Domi a mil"><meta property="og:description" content="Entrega pedidos en moto, esquiva huecos y no dejes enfriar. Juega gratis."><meta property="og:image" content="${sitio}portada.png"><meta property="og:url" content="${sitio}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">`);
 cambia('</head>', `<script>window.DOMI_CONFIG=${JSON.stringify(conf).replace(/</g, '\\u003c')}</script>\n<script src="nube.js"></script>\n</head>`);
 pon('publico/index.html', h); copyFileSync('node_modules/three/build/three.min.js', 'publico/three.min.js');
 const esc = s => String(s || '(por definir)').replace(/[&<>"]/g, q => `&#${q.charCodeAt(0)};`);

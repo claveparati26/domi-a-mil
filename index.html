@@ -208,8 +208,8 @@ dt{font-size:14px}dd{margin:0;font-size:24px;line-height:1.2}
   <button class="alt hay" id="doble" hidden></button>
   <div class="mis" id="misO"></div>
   <p id="meta"></p>
-  <button class="go" id="again">Otra vuelta</button>
-  <div class="btns"><button class="alt hay" id="dia2" hidden>Premio diario</button><button class="alt" id="mod2">Modos</button><button class="alt" id="car2">Con amigos</button><button class="alt" id="mis2">Misiones</button><button class="alt" id="gar2">Garaje</button><button class="alt" id="reto">Copiar reto</button></div>
+  <button class="go" id="again">Otra vuelta</button><button class="alt hay" id="reto">Retar a un amigo</button>
+  <div class="btns"><button class="alt hay" id="dia2" hidden>Premio diario</button><button class="alt" id="mod2">Modos</button><button class="alt" id="car2">Con amigos</button><button class="alt" id="mis2">Misiones</button><button class="alt" id="gar2">Garaje</button></div>
 </div></section>
 
 <section class="screen" id="oferta" hidden><div class="card">
@@ -280,7 +280,7 @@ const AJUSTES = {
   pagoRuta: 3000, extraRuta: 2,      // premio por tomar bien un cruce
   estrellas: [60000, 150000, 300000], // metas de plata de cada turno
   valla: '',           // nombre de tu tienda: si lo escribes, sale pintado en vallas al lado de la vía
-  enlace: '',          // enlace público del juego: se agrega al texto de "Copiar reto"
+  enlace: 'https://claveparati26.github.io/domi-a-mil/',   // enlace público: va en el mensaje de "Retar a un amigo"
   lluvia: 10000, noche: 22000   // distancia a la que empieza cada una
 };
 // Motos del garaje. giro: rapidez al cambiar de carril · vidas: extra · tiempo y cholado: segundos extra · cobro: parte de más por entrega · iman: atrae monedas · x: piezas que lleva puestas
@@ -1466,10 +1466,16 @@ function meta() {
 }
 $('gar1').onclick = $('gar2').onclick = () => { garaje(); $('garaje').hidden = false; $('garaje').scrollTop = 0; };
 $('volver').onclick = () => { $('garaje').hidden = true; };
-$('reto').onclick = async e => {
-  const b = e.currentTarget, t = `Me hice ${plata(g.plata)} en Domi a mil con ${g.ent} ${g.ent === 1 ? 'entrega' : 'entregas'}. ¿Me ganas? ${AJUSTES.enlace}`.trim();
-  try { await navigator.clipboard.writeText(t); b.textContent = '¡Copiado!'; } catch { b.textContent = 'No se pudo copiar'; }
-  setTimeout(() => b.textContent = 'Copiar reto', 1600);
+/* Compartir: en la app lo pone DomiCompartir; en la web, el menú del celular o WhatsApp */
+const base = AJUSTES.enlace, retado = Math.min(9999999, parseInt(new URLSearchParams(location.search).get('reto'), 10) || 0);
+function textoReto() {
+  const n = Math.max(g.plata, 0), que = g.pos === 1 ? `Gané la ${modo.liga.n} en Domi a mil` : g.enc && g.ok ? `Cumplí el encargo "${g.enc.n}" en Domi a mil` : `Hice ${plata(n)} en Domi a mil con ${g.ent} ${g.ent === 1 ? 'entrega' : 'entregas'}`;
+  return `🏍️ ${que}. ¿Me ganas? Juega gratis: ${base}${!g.meta && n >= 1000 ? '?reto=' + n : ''}`;
+}
+$('reto').onclick = async () => {
+  const t = textoReto();
+  try { if (window.DomiCompartir) return await DomiCompartir(t); if (navigator.share && tactil) return await navigator.share({ text: t }); } catch (e) { if (e?.name === 'AbortError' || /cancel/i.test(e?.message || '')) return; }
+  if (!window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener')) navigator.clipboard?.writeText(t).catch(() => {});
 };
 garaje();
 let vioCam = false; try { vioCam = !!localStorage.getItem('domi-vio-camara'); } catch {}
@@ -1496,6 +1502,7 @@ const showMute = () => { $('mute').textContent = muted ? 'Sonido: no' : 'Sonido:
 $('play').onclick = () => { modo = { tipo: 'turno' }; go(); }; $('again').onclick = () => go(); $('resume').onclick = () => pause(false); $('pbtn').onclick = () => pause(true);
 $('mute').onclick = e => { muted = !muted; save('domi-mudo', muted ? '1' : '0'); if (master) master.gain.value = muted ? 0 : .5; showMute(); e.currentTarget.blur(); };
 showMute(); if (best) { $('best0').hidden = false; $('best0').textContent = 'Tu récord: ' + plata(best); }
+if (retado) { $('best0').hidden = false; $('best0').textContent = `Te retaron: haz más de ${plata(retado)}`; }
 document.addEventListener('visibilitychange', () => document.hidden && pause(true)); addEventListener('blur', () => pause(true));
 
 addEventListener('keydown', e => {

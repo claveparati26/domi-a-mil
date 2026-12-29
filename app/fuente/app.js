@@ -1,5 +1,6 @@
 // Lo que la app le agrega al juego: botón "atrás" de Android y anuncios con premio
 import { App } from '@capacitor/app';
+import { Share } from '@capacitor/share';
 import { AdMob, RewardAdPluginEvents as Ev } from '@capacitor-community/admob';
 const $ = i => document.getElementById(i), abierto = i => !$(i).hidden;
 App.addListener('backButton', () => {
@@ -8,6 +9,8 @@ App.addListener('backButton', () => {
   if (domi.mode === 'pause') return $('resume').click();
   App.minimizeApp();
 });
+
+window.DomiCompartir = t => Share.share({ text: t, dialogTitle: 'Retar a un amigo' });
 
 /* Anuncios: siempre los decide el jugador. Sin internet no hay ninguno cargado y el juego no los ofrece */
 const PREMIADO = __PREMIADO__, PRUEBA = __PRUEBA__;
