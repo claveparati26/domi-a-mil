@@ -34,3 +34,8 @@ Se juega con un dedo y sin internet. Los anuncios son opcionales: tú decides si
 
 ## Imágenes
 `icono-512.png`, `portada-1024x500.png` y las seis `captura-*.png`. Se rehacen con `npm run dibujos`.
+
+## Datos fijos
+- Identificador: `co.domiamil.juego` (definitivo).
+- Creador: creadorparati.
+- Correo de contacto: pendiente.
