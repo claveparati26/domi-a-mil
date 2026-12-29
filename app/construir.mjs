@@ -15,8 +15,8 @@ cambia('</head>', `<script>window.DOMI_APP=true</script>
 </head>`);
 cambia('</body>', '<script src="app.js"></script>\n</body>');
 if (/https?:\/\/(cdn|fonts)\./.test(h)) throw new Error('Quedó algo que se carga de internet');
-// Códigos de anuncios: los de prueba de Google mientras anuncios.json esté vacío
-const an = JSON.parse(lee('anuncios.json', 'utf8')), prueba = !(an.app && an.premiado);
+// Anuncios de verdad solo en la versión de tienda: tocar los propios puede cerrar la cuenta de AdMob
+const an = JSON.parse(lee('anuncios.json', 'utf8')), prueba = process.env.TIENDA !== '1';
 if (!prueba && !(/^ca-app-pub-\d+~\d+$/.test(an.app) && /^ca-app-pub-\d+\/\d+$/.test(an.premiado))) throw new Error('Los códigos de anuncios.json no tienen la forma esperada');
 const appId = prueba ? 'ca-app-pub-3940256099942544~3347511713' : an.app, premiado = prueba ? 'ca-app-pub-3940256099942544/5224354917' : an.premiado;
 pon('android/app/src/main/res/values/anuncios.xml', `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="admob_app_id" translatable="false">${appId}</string>\n</resources>\n`);

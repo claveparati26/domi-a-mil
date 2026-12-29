@@ -27,5 +27,5 @@ Los puntajes y premios los calcula cada aparato. Para que valgan en una tabla de
 - `app/tienda/`: textos e imágenes para Google Play.
 - `co.domiamil.juego` es el identificador de la app: no se puede cambiar después de publicarla en la tienda.
 - `prueba.keystore` es una llave de prueba y puede ser pública. La llave de la tienda **nunca** se sube aquí.
-- `app/anuncios.json`: códigos de AdMob. Vacío usa los de prueba de Google.
-- **Versión para la tienda**: en Actions, "Versión para las tiendas": APK (Samsung) y AAB (Google Play). Necesita los secretos `LLAVE_BASE64` y `LLAVE_CLAVE`.
+- `app/anuncios.json`: códigos de AdMob. Solo se usan con `TIENDA=1`; la app de prueba lleva los de Google.
+- **Versión para las tiendas**: una etiqueta `tienda-N` compila el APK (Samsung) y el AAB (Google Play) sin firma, en un borrador de Releases. Se firman aparte: la llave no va en GitHub.
